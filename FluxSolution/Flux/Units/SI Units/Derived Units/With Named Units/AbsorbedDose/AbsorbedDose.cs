@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Absorbed_dose"/></para>
   /// </summary>
   public readonly record struct AbsorbedDose
-    : System.IComparable, System.IComparable<AbsorbedDose>, System.IFormattable, ISiUnitValueQuantifiable<double, AbsorbedDoseUnit>
+    : System.IComparable, System.IComparable<AbsorbedDose>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, AbsorbedDoseUnit>, IUnitValueConvertible<double, AbsorbedDoseUnit>
   {
     private readonly double m_gray;
 
@@ -76,6 +77,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, AbsorbedDoseUnit from, AbsorbedDoseUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.AbsorbedDoseUnit unit)
+      => unit switch
+      {
+        Units.AbsorbedDoseUnit.Gray => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.AbsorbedDoseUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.AbsorbedDoseUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.AbsorbedDoseUnit.Gray => "Gy",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(AbsorbedDoseUnit unit) => ConvertToUnit(unit, m_gray);
 

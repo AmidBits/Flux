@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Electrical_resistance_and_conductance"/></para>
   /// </summary>
   public readonly record struct ElectricalConductance
-    : System.IComparable, System.IComparable<ElectricalConductance>, System.IFormattable, ISiUnitValueQuantifiable<double, ElectricalConductanceUnit>
+    : System.IComparable, System.IComparable<ElectricalConductance>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, ElectricalConductanceUnit>, IUnitValueConvertible<double, ElectricalConductanceUnit>
   {
     private readonly double m_siemens;
 
@@ -81,6 +82,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, ElectricalConductanceUnit from, ElectricalConductanceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.ElectricalConductanceUnit unit)
+      => unit switch
+      {
+        Units.ElectricalConductanceUnit.Siemens => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.ElectricalConductanceUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.ElectricalConductanceUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.ElectricalConductanceUnit.Siemens => preferUnicode ? "\u2127" : "S",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(ElectricalConductanceUnit unit) => ConvertToUnit(unit, m_siemens);
 

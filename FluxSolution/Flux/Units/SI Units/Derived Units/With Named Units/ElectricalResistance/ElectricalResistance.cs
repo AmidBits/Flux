@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Electrical_resistance_and_conductance"/></para>
   /// </summary>
   public readonly record struct ElectricalResistance
-    : System.IComparable, System.IComparable<ElectricalResistance>, System.IFormattable, ISiUnitValueQuantifiable<double, ElectricalResistanceUnit>
+    : System.IComparable, System.IComparable<ElectricalResistance>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, ElectricalResistanceUnit>, IUnitValueConvertible<double, ElectricalResistanceUnit>
   {
     /// <summary>
     /// <para>The Von Klitzing constant, in (base) unit of ohm.</para>
@@ -113,6 +114,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, ElectricalResistanceUnit from, ElectricalResistanceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.ElectricalResistanceUnit unit)
+      => unit switch
+      {
+        Units.ElectricalResistanceUnit.Ohm => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.ElectricalResistanceUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.ElectricalResistanceUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.ElectricalResistanceUnit.Ohm => preferUnicode ? "\u2126" : "ohm",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(ElectricalResistanceUnit unit) => ConvertToUnit(unit, m_ohm);
 

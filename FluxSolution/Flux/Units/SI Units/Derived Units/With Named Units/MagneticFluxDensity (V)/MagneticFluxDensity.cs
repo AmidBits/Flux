@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Magnetic_flux_density"/></para>
   /// </summary>
   public readonly record struct MagneticFluxDensity
-    : System.IComparable, System.IComparable<MagneticFluxDensity>, System.IFormattable, ISiUnitValueQuantifiable<double, MagneticFluxDensityUnit>
+    : System.IComparable, System.IComparable<MagneticFluxDensity>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, MagneticFluxDensityUnit>, IUnitValueConvertible<double, MagneticFluxDensityUnit>
   {
     private readonly double m_tesla;
 
@@ -90,6 +91,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, MagneticFluxDensityUnit from, MagneticFluxDensityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.MagneticFluxDensityUnit unit)
+      => unit switch
+      {
+        Units.MagneticFluxDensityUnit.Tesla => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.MagneticFluxDensityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.MagneticFluxDensityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.MagneticFluxDensityUnit.Tesla => "T",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(MagneticFluxDensityUnit unit) => ConvertToUnit(unit, m_tesla);
 

@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Radiation_exposure"/></para>
   /// </summary>
   public readonly record struct RadiationExposure
-    : System.IComparable, System.IComparable<RadiationExposure>, System.IFormattable, ISiUnitValueQuantifiable<double, RadiationExposureUnit>
+    : System.IComparable, System.IComparable<RadiationExposure>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, RadiationExposureUnit>, IUnitValueConvertible<double, RadiationExposureUnit>
   {
     private readonly double m_value;
 

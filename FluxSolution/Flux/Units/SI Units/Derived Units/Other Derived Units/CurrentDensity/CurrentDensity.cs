@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Current_density"/></para>
   /// </summary>
   public readonly record struct CurrentDensity
-    : System.IComparable, System.IComparable<CurrentDensity>, System.IFormattable, ISiUnitValueQuantifiable<double, CurrentDensityUnit>
+    : System.IComparable, System.IComparable<CurrentDensity>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, CurrentDensityUnit>, IUnitValueConvertible<double, CurrentDensityUnit>
   {
     private readonly double m_value;
 

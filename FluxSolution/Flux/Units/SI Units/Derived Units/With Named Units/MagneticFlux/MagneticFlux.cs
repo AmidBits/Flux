@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Magnetic_flux"/></para>
   /// </summary>
   public readonly record struct MagneticFlux
-    : System.IComparable, System.IComparable<MagneticFlux>, System.IFormattable, ISiUnitValueQuantifiable<double, MagneticFluxUnit>
+    : System.IComparable, System.IComparable<MagneticFlux>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, MagneticFluxUnit>, IUnitValueConvertible<double, MagneticFluxUnit>
   {
     private readonly double m_value;
 
@@ -73,6 +74,29 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, MagneticFluxUnit from, MagneticFluxUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.MagneticFluxUnit unit)
+      => unit switch
+      {
+        Units.MagneticFluxUnit.Weber => 1,
+
+        Units.MagneticFluxUnit.Maxwell => 1e8,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.MagneticFluxUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.MagneticFluxUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.MagneticFluxUnit.Weber => preferUnicode ? "\u33DD" : "Wb",
+
+        Units.MagneticFluxUnit.Maxwell => "Mx",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(MagneticFluxUnit unit) => ConvertToUnit(unit, m_value);
 

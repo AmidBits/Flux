@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Dynamic_viscosity"/></para>
   /// </summary>
   public readonly record struct DynamicViscosity
-    : System.IComparable, System.IComparable<DynamicViscosity>, System.IFormattable, ISiUnitValueQuantifiable<double, DynamicViscosityUnit>
+    : System.IComparable, System.IComparable<DynamicViscosity>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, DynamicViscosityUnit>, IUnitValueConvertible<double, DynamicViscosityUnit>
   {
     private readonly double m_value;
 

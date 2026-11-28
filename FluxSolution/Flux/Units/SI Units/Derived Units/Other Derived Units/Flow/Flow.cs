@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Volumetric_flow_rate"/></para>
   /// </summary>
   public readonly record struct Flow
-    : System.IComparable, System.IComparable<Flow>, System.IFormattable, ISiUnitValueQuantifiable<double, FlowUnit>
+    : System.IComparable, System.IComparable<Flow>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, FlowUnit>, IUnitValueConvertible<double, FlowUnit>
   {
     private readonly double m_value;
 

@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Luminous_flux"/></para>
   /// </summary>
   public readonly record struct LuminousFlux
-    : System.IComparable, System.IComparable<LuminousFlux>, System.IFormattable, ISiUnitValueQuantifiable<double, LuminousFluxUnit>
+    : System.IComparable, System.IComparable<LuminousFlux>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, LuminousFluxUnit>, IUnitValueConvertible<double, LuminousFluxUnit>
   {
     private readonly double m_lumen;
 
@@ -76,6 +77,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, LuminousFluxUnit from, LuminousFluxUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.LuminousFluxUnit unit)
+      => unit switch
+      {
+        Units.LuminousFluxUnit.Lumen => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.LuminousFluxUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.LuminousFluxUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.LuminousFluxUnit.Lumen => preferUnicode ? "\u33D0" : "lm",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(LuminousFluxUnit unit) => ConvertToUnit(unit, m_lumen);
 

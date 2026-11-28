@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Torque"/></para>
   /// </summary>
   public readonly record struct Torque
-    : System.IComparable, System.IComparable<Torque>, System.IFormattable, ISiUnitValueQuantifiable<double, TorqueUnit>
+    : System.IComparable, System.IComparable<Torque>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, TorqueUnit>, IUnitValueConvertible<double, TorqueUnit>
   {
     private readonly double m_value;
 

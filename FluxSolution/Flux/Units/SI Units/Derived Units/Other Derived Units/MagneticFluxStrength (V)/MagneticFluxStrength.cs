@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Magnetic_field"/></para>
   /// </summary>
   public readonly record struct MagneticFluxStrength
-    : System.IComparable, System.IComparable<MagneticFluxStrength>, System.IFormattable, ISiUnitValueQuantifiable<double, MagneticFluxStrengthUnit>
+    : System.IComparable, System.IComparable<MagneticFluxStrength>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, MagneticFluxStrengthUnit>, IUnitValueConvertible<double, MagneticFluxStrengthUnit>
   {
     private readonly double m_value;
 

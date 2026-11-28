@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Impulse"/></para>
   /// </summary>
   public readonly record struct Impulse
-    : System.IComparable, System.IComparable<Impulse>, System.IFormattable, ISiUnitValueQuantifiable<double, ImpulseUnit>
+    : System.IComparable, System.IComparable<Impulse>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, ImpulseUnit>, IUnitValueConvertible<double, ImpulseUnit>
   {
     private readonly double m_value;
 

@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   /// <remarks>Dimensional relationship: <see cref="Length"/>, <see cref="Area"/> and <see cref="Volume"/>.</remarks>
   public readonly record struct Length
-    : System.IComparable, System.IComparable<Length>, System.IEquatable<Length>, System.IFormattable, ISiUnitValueQuantifiable<double, LengthUnit>
+    : System.IComparable, System.IComparable<Length>, System.IEquatable<Length>, System.IFormattable, ISiUnitValueQuantifiable<double, LengthUnit>, IUnitValueConvertible<double, LengthUnit>
   {
     /// <summary>
     /// <para>The length of one parsec (in meters).</para>
@@ -185,7 +185,7 @@ namespace Flux.Units
     public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_meter, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
-      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + LengthUnit.Meter.GetUnitSymbol();
+      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(LengthUnit.Meter, true);
 
     #endregion // ISiUnitValueQuantifiable<>
 
@@ -196,7 +196,7 @@ namespace Flux.Units
       {
         LengthUnit.Meter => value,
 
-        _ => unit.GetUnitFactor() * value,
+        _ => GetUnitFactor(unit) * value,
       };
 
     public static double ConvertToUnit(LengthUnit unit, double value)
@@ -204,10 +204,53 @@ namespace Flux.Units
       {
         LengthUnit.Meter => value,
 
-        _ => value / unit.GetUnitFactor(),
+        _ => value / GetUnitFactor(unit),
       };
 
     public static double ConvertUnit(double value, LengthUnit from, LengthUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(LengthUnit unit)
+      => unit switch
+      {
+        Units.LengthUnit.Meter => 1,
+
+        Units.LengthUnit.AstronomicalUnit => 149597870700,
+        Units.LengthUnit.Fathom => 1.8288,
+        Units.LengthUnit.Foot => 0.3048,
+        Units.LengthUnit.Inch => 0.0254,
+        Units.LengthUnit.LightYear => 9460730472580800,
+        Units.LengthUnit.Mile => 1609.344,
+        Units.LengthUnit.NauticalMile => 1852,
+        Units.LengthUnit.Parsec => 30856775814913672,
+        Units.LengthUnit.Twip => 0.0000176389, // 1 / 1.7639E-5,
+        Units.LengthUnit.Yard => 0.9144,
+        Units.LengthUnit.Ångström => 1E-10,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(LengthUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(LengthUnit unit, bool preferUnicode)
+      => unit switch
+      {
+        Units.LengthUnit.Meter => "m",
+
+        Units.LengthUnit.AstronomicalUnit => preferUnicode ? "\u3373" : "au",
+        Units.LengthUnit.Fathom => "ftm",
+        Units.LengthUnit.Foot => "ft",
+        Units.LengthUnit.Inch => preferUnicode ? "\u33CC" : "in",
+        Units.LengthUnit.LightYear => "ly",
+        Units.LengthUnit.Mile => "mi",
+        Units.LengthUnit.NauticalMile => "nmi", // There is no single internationally agreed symbol. Others used are "N", "NM", "nmi" and "nm".
+        Units.LengthUnit.Parsec => preferUnicode ? "\u3376" : "pc",
+        Units.LengthUnit.Twip => "twip",
+        Units.LengthUnit.Yard => "yd",
+        Units.LengthUnit.Ångström => preferUnicode ? "\u212B" : "Å",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(LengthUnit unit)
       => ConvertToUnit(unit, m_meter);
@@ -218,7 +261,7 @@ namespace Flux.Units
 
       return value.ToString(format, provider)
         + spacing.ToSpacingString()
-        + (fullName ? unit.GetUnitName(Number.IsConsideredPlural(value)) : unit.GetUnitSymbol(false));
+        + (fullName ? GetUnitName(unit, Number.IsConsideredPlural(value)) : GetUnitSymbol(unit, false));
     }
 
     #endregion // IUnitValueQuantifiable<>

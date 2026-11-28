@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Equivalent_dose"/></para>
   /// </summary>
   public readonly record struct EquivalentDose
-    : System.IComparable, System.IComparable<EquivalentDose>, System.IFormattable, ISiUnitValueQuantifiable<double, EquivalentDoseUnit>
+    : System.IComparable, System.IComparable<EquivalentDose>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, EquivalentDoseUnit>, IUnitValueConvertible<double, EquivalentDoseUnit>
   {
     private readonly double m_sievert;
 
@@ -76,6 +77,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, EquivalentDoseUnit from, EquivalentDoseUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.EquivalentDoseUnit unit)
+      => unit switch
+      {
+        Units.EquivalentDoseUnit.Sievert => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.EquivalentDoseUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.EquivalentDoseUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.EquivalentDoseUnit.Sievert => preferUnicode ? "\u33DC" : "Sv",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(EquivalentDoseUnit unit) => ConvertToUnit(unit, m_sievert);
 

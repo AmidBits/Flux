@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Capacitance"/></para>
   /// </summary>
   public readonly record struct Capacitance
-    : System.IComparable, System.IComparable<Capacitance>, System.IFormattable, ISiUnitValueQuantifiable<double, CapacitanceUnit>
+    : System.IComparable, System.IComparable<Capacitance>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, CapacitanceUnit>, IUnitValueConvertible<double, CapacitanceUnit>
   {
     private readonly double m_farad;
 
@@ -76,6 +77,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, CapacitanceUnit from, CapacitanceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.CapacitanceUnit unit)
+      => unit switch
+      {
+        Units.CapacitanceUnit.Farad => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.CapacitanceUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.CapacitanceUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.CapacitanceUnit.Farad => "F",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(CapacitanceUnit unit) => ConvertToUnit(unit, m_farad);
 

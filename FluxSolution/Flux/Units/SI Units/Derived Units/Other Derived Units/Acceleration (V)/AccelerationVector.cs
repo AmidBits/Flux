@@ -3,7 +3,8 @@ namespace Flux.Units
   /// <summary>Acceleration3D, a vector quantity, unit of meters per second square. This is an SI derived quantity.</summary>
   /// <see href="https://en.wikipedia.org/wiki/Acceleration"/>
   public readonly record struct AccelerationVector
-    : System.IFormattable, ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, AccelerationUnit>
+    : System.IFormattable
+    , ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, AccelerationUnit>, IUnitValueConvertible<System.Runtime.Intrinsics.Vector256<double>, AccelerationUnit>
   {
     private readonly System.Runtime.Intrinsics.Vector256<double> m_value;
 

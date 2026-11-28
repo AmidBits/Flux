@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Inductance"/></para>
   /// </summary>
   public readonly record struct Inductance
-    : System.IComparable, System.IComparable<Inductance>, System.IFormattable, ISiUnitValueQuantifiable<double, InductanceUnit>
+    : System.IComparable, System.IComparable<Inductance>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, InductanceUnit>, IUnitValueConvertible<double, InductanceUnit>
   {
     private readonly double m_henry;
 
@@ -76,6 +77,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, InductanceUnit from, InductanceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.InductanceUnit unit)
+      => unit switch
+      {
+        Units.InductanceUnit.Henry => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.InductanceUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.InductanceUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.InductanceUnit.Henry => "H",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(InductanceUnit unit) => ConvertToUnit(unit, m_henry);
 

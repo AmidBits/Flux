@@ -5,7 +5,7 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Mass"/></para>
   /// </summary>
   public readonly record struct Mass
-    : System.IComparable, System.IComparable<Mass>, System.IEquatable<Mass>, System.IFormattable, ISiUnitValueQuantifiable<double, MassUnit>
+    : System.IComparable, System.IComparable<Mass>, System.IEquatable<Mass>, System.IFormattable, ISiUnitValueQuantifiable<double, MassUnit>, IUnitValueConvertible<double, MassUnit>
   {
     /// <summary>
     /// <para>In particle physics, the electron mass (symbol: me) is the mass of a stationary electron, also known as the invariant mass of the electron. It is one of the fundamental constants of physics.</para>
@@ -109,6 +109,35 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, MassUnit from, MassUnit to)
       => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.MassUnit unit)
+      => unit switch
+      {
+        Units.MassUnit.Kilogram => 1,
+
+        Units.MassUnit.Gram => 0.001,
+        Units.MassUnit.Ounce => 0.028349523125,
+        Units.MassUnit.Pound => 0.45359237,
+        Units.MassUnit.Tonne => 1000,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.MassUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.MassUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.MassUnit.Kilogram => preferUnicode ? "\u338F" : "kg",
+
+        Units.MassUnit.Gram => "g",
+        Units.MassUnit.Ounce => "oz",
+        Units.MassUnit.Pound => "lb",
+        Units.MassUnit.Tonne => "t",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(MassUnit unit)
       => ConvertToUnit(unit, m_kilogram);

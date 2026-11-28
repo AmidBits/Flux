@@ -3,7 +3,8 @@ namespace Flux.Units
   /// <summary>Action. Unit of Joule second.</summary>
   /// <see href="https://en.wikipedia.org/wiki/Action_(physics)"/>
   public readonly record struct Action
-    : System.IComparable, System.IComparable<Action>, System.IFormattable, ISiUnitValueQuantifiable<double, ActionUnit>
+    : System.IComparable, System.IComparable<Action>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, ActionUnit>, IUnitValueConvertible<double, ActionUnit>
   {
     /// <summary>
     /// <para>The Planck constant, or Planck's constant, denoted by h, is a fundamental physical constant of foundational importance in quantum mechanics: a photon's energy is equal to its frequency multiplied by the Planck constant, and the wavelength of a matter wave equals the Planck constant divided by the associated particle momentum.</para>

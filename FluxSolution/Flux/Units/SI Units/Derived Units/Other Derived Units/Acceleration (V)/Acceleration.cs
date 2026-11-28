@@ -3,7 +3,8 @@ namespace Flux.Units
   /// <summary>Acceleration, a scalar quantity, unit of meters per second square. This is an SI derived quantity.</summary>
   /// <see href="https://en.wikipedia.org/wiki/Acceleration"/>
   public readonly record struct Acceleration
-    : System.IComparable, System.IComparable<Acceleration>, System.IFormattable, ISiUnitValueQuantifiable<double, AccelerationUnit>
+    : System.IComparable, System.IComparable<Acceleration>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, AccelerationUnit>, IUnitValueConvertible<double, AccelerationUnit>
   {
     /// <summary>
     /// <para>The approximate acceleration due to gravity on the surface of the Moon.</para>

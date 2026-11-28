@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Electric_charge"/></para>
   /// </summary>
   public readonly record struct ElectricCharge
-    : System.IComparable, System.IComparable<ElectricCharge>, System.IFormattable, ISiUnitValueQuantifiable<double, ElectricChargeUnit>
+    : System.IComparable, System.IComparable<ElectricCharge>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, ElectricChargeUnit>, IUnitValueConvertible<double, ElectricChargeUnit>
   {
     /// <summary>
     /// <para>The elementary charge, usually denoted by e, is a fundamental physical constant, defined as the electric charge carried by a single proton (+1 e) or, equivalently, the magnitude of the negative electric charge carried by a single electron, which has charge -1 e.</para>
@@ -80,6 +81,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, ElectricChargeUnit from, ElectricChargeUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.ElectricChargeUnit unit)
+      => unit switch
+      {
+        Units.ElectricChargeUnit.Coulomb => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.ElectricChargeUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.ElectricChargeUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.ElectricChargeUnit.Coulomb => "C",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(ElectricChargeUnit unit) => ConvertToUnit(unit, m_value);
 

@@ -3,7 +3,8 @@ namespace Flux.Units
   /// <summary>Angular velocity, a vector quantity, unit of radians per second, of which the magnitude represents the angular frequency, the angular rate at which the object rotates (spins or revolves). This is an SI derived quantity.</summary>
   /// <see href="https://en.wikipedia.org/wiki/Angular_velocity"/>
   public readonly record struct AngularFrequencyVector
-    : System.IFormattable, ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, AngularFrequencyUnit>
+    : System.IFormattable
+    , ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, AngularFrequencyUnit>, IUnitValueConvertible<System.Runtime.Intrinsics.Vector256<double>, AngularFrequencyUnit>
   {
     private readonly System.Runtime.Intrinsics.Vector256<double> m_value;
 

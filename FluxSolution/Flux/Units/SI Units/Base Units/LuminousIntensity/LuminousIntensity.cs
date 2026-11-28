@@ -5,7 +5,7 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Luminous_intensity"/></para>
   /// </summary>
   public readonly record struct LuminousIntensity
-    : System.IComparable, System.IComparable<LuminousIntensity>, System.IEquatable<LuminousIntensity>, System.IFormattable, ISiUnitValueQuantifiable<double, LuminousIntensityUnit>
+    : System.IComparable, System.IComparable<LuminousIntensity>, System.IEquatable<LuminousIntensity>, System.IFormattable, ISiUnitValueQuantifiable<double, LuminousIntensityUnit>, IUnitValueConvertible<double, LuminousIntensityUnit>
   {
     private readonly double m_candela;
 
@@ -84,6 +84,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, LuminousIntensityUnit from, LuminousIntensityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.LuminousIntensityUnit unit)
+      => unit switch
+      {
+        Units.LuminousIntensityUnit.Candela => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.LuminousIntensityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.LuminousIntensityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.LuminousIntensityUnit.Candela => preferUnicode ? "\u33C5" : "cd",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(LuminousIntensityUnit unit) => ConvertToUnit(unit, m_candela);
 

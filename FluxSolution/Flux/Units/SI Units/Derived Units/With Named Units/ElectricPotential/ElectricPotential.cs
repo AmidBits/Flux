@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Electric_potential"/></para>
   /// </summary>
   public readonly record struct ElectricPotential
-    : System.IComparable, System.IComparable<ElectricPotential>, System.IFormattable, ISiUnitValueQuantifiable<double, ElectricPotentialUnit>
+    : System.IComparable, System.IComparable<ElectricPotential>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, ElectricPotentialUnit>, IUnitValueConvertible<double, ElectricPotentialUnit>
   {
     private readonly double m_volt;
 
@@ -99,6 +100,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, ElectricPotentialUnit from, ElectricPotentialUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.ElectricPotentialUnit unit)
+      => unit switch
+      {
+        Units.ElectricPotentialUnit.Volt => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.ElectricPotentialUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.ElectricPotentialUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.ElectricPotentialUnit.Volt => "V",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(ElectricPotentialUnit unit) => ConvertToUnit(unit, m_volt);
 

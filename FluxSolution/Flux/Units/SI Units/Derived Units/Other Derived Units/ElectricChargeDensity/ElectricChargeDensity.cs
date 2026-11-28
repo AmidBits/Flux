@@ -6,7 +6,8 @@ namespace Flux.Units
   /// </summary>
   /// <remarks>Dimensional relationship: <see cref="LinearChargeDensity"/>, <see cref="AreaDensity"/> and <see cref="ElectricChargeDensity"/>.</remarks>
   public readonly record struct ElectricChargeDensity
-    : System.IComparable, System.IComparable<ElectricChargeDensity>, System.IFormattable, ISiUnitValueQuantifiable<double, ElectricChargeDensityUnit>
+    : System.IComparable, System.IComparable<ElectricChargeDensity>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, ElectricChargeDensityUnit>, IUnitValueConvertible<double, ElectricChargeDensityUnit>
   {
     private readonly double m_value;
 

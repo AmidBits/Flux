@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Amount_of_substance"/></para>
   /// </summary>
   public readonly record struct AmountOfSubstance
-    : System.IComparable, System.IComparable<AmountOfSubstance>, System.IEquatable<AmountOfSubstance>, System.IFormattable, ISiUnitValueQuantifiable<double, AmountOfSubstanceUnit>
+    : System.IComparable, System.IComparable<AmountOfSubstance>, System.IEquatable<AmountOfSubstance>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, AmountOfSubstanceUnit>, IUnitValueConvertible<double, AmountOfSubstanceUnit>
   {
     /// <summary>
     /// <para>The exact number of elementary entities in one mole.</para>
@@ -98,6 +99,24 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, AmountOfSubstanceUnit from, AmountOfSubstanceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+    public static double GetUnitFactor(Units.AmountOfSubstanceUnit unit)
+      => unit switch
+      {
+        Units.AmountOfSubstanceUnit.Mole => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.AmountOfSubstanceUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.AmountOfSubstanceUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.AmountOfSubstanceUnit.Mole => preferUnicode ? "\u33D6" : "mol",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(AmountOfSubstanceUnit unit)
       => unit switch

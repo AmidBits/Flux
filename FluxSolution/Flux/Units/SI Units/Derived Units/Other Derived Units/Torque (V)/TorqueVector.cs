@@ -3,7 +3,8 @@ namespace Flux.Units
   /// <summary>Torque, a vector quantity, unit of newton-meter. This is an SI derived quantity.</summary>
   /// <see href="https://en.wikipedia.org/wiki/Torque"/>
   public readonly record struct TorqueVector
-    : System.IFormattable, ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, TorqueUnit>
+    : System.IFormattable
+    , ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, TorqueUnit>, IUnitValueConvertible<System.Runtime.Intrinsics.Vector256<double>, TorqueUnit>
   {
     private readonly System.Runtime.Intrinsics.Vector256<double> m_value;
 

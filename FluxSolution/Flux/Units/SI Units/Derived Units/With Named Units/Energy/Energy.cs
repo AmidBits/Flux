@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Energy"/></para>
   /// </summary>
   public readonly record struct Energy
-    : System.IComparable, System.IComparable<Energy>, System.IFormattable, ISiUnitValueQuantifiable<double, EnergyUnit>
+    : System.IComparable, System.IComparable<Energy>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, EnergyUnit>, IUnitValueConvertible<double, EnergyUnit>
   {
     private readonly double m_joule;
 
@@ -82,6 +83,37 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, EnergyUnit from, EnergyUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.EnergyUnit unit)
+      => unit switch
+      {
+        Units.EnergyUnit.Joule => 1,
+
+        Units.EnergyUnit.ElectronVolt => Units.ElectricCharge.ElementaryCharge,
+        Units.EnergyUnit.Calorie => 4.184,
+        Units.EnergyUnit.WattHour => 3.6e3,
+        Units.EnergyUnit.KilowattHour => 3.6e6,
+        Units.EnergyUnit.BritishThermalUnits => 1055.05585262,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.EnergyUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.EnergyUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.EnergyUnit.Joule => "J",
+
+        Units.EnergyUnit.BritishThermalUnits => "BTU",
+        Units.EnergyUnit.ElectronVolt => "eV",
+        Units.EnergyUnit.Calorie => preferUnicode ? "\u3388" : "cal",
+        Units.EnergyUnit.WattHour => "W\u22C5h",
+        Units.EnergyUnit.KilowattHour => "kW\u22C5h",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(EnergyUnit unit) => ConvertToUnit(unit, m_joule);
 

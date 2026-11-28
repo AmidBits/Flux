@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Magnetic_field"/></para>
   /// </summary>
   public readonly record struct MagneticFluxDensityVector
-    : System.IFormattable, ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, MagneticFluxDensityUnit>
+    : System.IFormattable
+    , ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, MagneticFluxDensityUnit>, IUnitValueConvertible<System.Runtime.Intrinsics.Vector256<double>, MagneticFluxDensityUnit>
   {
     private readonly System.Runtime.Intrinsics.Vector256<double> m_value;
 

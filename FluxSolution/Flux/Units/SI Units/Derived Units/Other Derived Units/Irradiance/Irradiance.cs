@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <see href="https://en.wikipedia.org/wiki/Irradiance"/>
   /// </summary>
   public readonly record struct Irradiance
-    : System.IComparable, System.IComparable<Irradiance>, System.IFormattable, ISiUnitValueQuantifiable<double, IrradianceUnit>
+    : System.IComparable, System.IComparable<Irradiance>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, IrradianceUnit>, IUnitValueConvertible<double, IrradianceUnit>
   {
     private readonly double m_value;
 

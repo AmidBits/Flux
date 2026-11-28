@@ -5,7 +5,7 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Power"/></para>
   /// </summary>
   public readonly record struct Power
-    : System.IComparable, System.IComparable<Power>, System.IFormattable, ISiUnitValueQuantifiable<double, PowerUnit>
+    : System.IComparable, System.IComparable<Power>, System.IFormattable, ISiUnitValueQuantifiable<double, PowerUnit>, IUnitValueConvertible<double, PowerUnit>
   {
     private readonly double m_watt;
 
@@ -85,6 +85,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, PowerUnit from, PowerUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.PowerUnit unit)
+      => unit switch
+      {
+        Units.PowerUnit.Watt => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.PowerUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.PowerUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.PowerUnit.Watt => "W",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(PowerUnit unit) => ConvertToUnit(unit, m_watt);
 

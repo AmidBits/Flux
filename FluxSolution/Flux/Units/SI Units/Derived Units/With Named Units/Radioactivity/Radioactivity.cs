@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Specific_activity"/></para>
   /// </summary>
   public readonly record struct Radioactivity
-    : System.IComparable, System.IComparable<Radioactivity>, System.IFormattable, ISiUnitValueQuantifiable<double, RadioactivityUnit>
+    : System.IComparable, System.IComparable<Radioactivity>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, RadioactivityUnit>, IUnitValueConvertible<double, RadioactivityUnit>
   {
     private readonly double m_becquerel;
 
@@ -76,6 +77,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, RadioactivityUnit from, RadioactivityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.RadioactivityUnit unit)
+      => unit switch
+      {
+        Units.RadioactivityUnit.Becquerel => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.RadioactivityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.RadioactivityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.RadioactivityUnit.Becquerel => preferUnicode ? "\u33C3" : "Bq",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(RadioactivityUnit unit) => ConvertToUnit(unit, m_becquerel);
 

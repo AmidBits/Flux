@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Speed"/></para>
   /// </summary>
   public readonly record struct Speed
-    : System.IComparable, System.IComparable<Speed>, System.IFormattable, ISiUnitValueQuantifiable<double, SpeedUnit>
+    : System.IComparable, System.IComparable<Speed>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, SpeedUnit>, IUnitValueConvertible<double, SpeedUnit>
   {
     /// <summary>
     /// <para>The speed of light in vacuum (symbol c), in (base) unit of meter per second.</para>

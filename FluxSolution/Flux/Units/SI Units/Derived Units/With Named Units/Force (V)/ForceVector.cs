@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Force"/></para>
   /// </summary>
   public readonly record struct ForceVector
-    : System.IFormattable, ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, ForceUnit>
+    : System.IFormattable
+    , ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, ForceUnit>, IUnitValueConvertible<System.Runtime.Intrinsics.Vector256<double>, ForceUnit>
   {
     private readonly System.Runtime.Intrinsics.Vector256<double> m_value;
 

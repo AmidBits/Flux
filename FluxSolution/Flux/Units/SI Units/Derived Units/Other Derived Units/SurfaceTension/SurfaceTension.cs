@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Surface_tension"/></para>
   /// </summary>
   public readonly record struct SurfaceTension
-    : System.IComparable, System.IComparable<SurfaceTension>, System.IFormattable, ISiUnitValueQuantifiable<double, SurfaceTensionUnit>
+    : System.IComparable, System.IComparable<SurfaceTension>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, SurfaceTensionUnit>, IUnitValueConvertible<double, SurfaceTensionUnit>
   {
     private readonly double m_value;
 

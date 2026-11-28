@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Force"/></para>
   /// </summary>
   public readonly record struct Permeability
-    : System.IComparable, System.IComparable<Permeability>, System.IFormattable, ISiUnitValueQuantifiable<double, PermeabilityUnit>
+    : System.IComparable, System.IComparable<Permeability>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, PermeabilityUnit>, IUnitValueConvertible<double, PermeabilityUnit>
   {
     private readonly double m_value;
 

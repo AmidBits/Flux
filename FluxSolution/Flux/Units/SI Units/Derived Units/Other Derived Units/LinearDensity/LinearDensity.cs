@@ -6,7 +6,8 @@ namespace Flux.Units
   /// </summary>
   /// <remarks>Dimensional relationship: <see cref="LinearDensity"/>, <see cref="AreaDensity"/> and <see cref="Density"/>.</remarks>
   public readonly record struct LinearDensity
-    : System.IComparable, System.IComparable<LinearDensity>, System.IFormattable, ISiUnitValueQuantifiable<double, LinearDensityUnit>
+    : System.IComparable, System.IComparable<LinearDensity>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, LinearDensityUnit>, IUnitValueConvertible<double, LinearDensityUnit>
   {
     private readonly double m_value;
 

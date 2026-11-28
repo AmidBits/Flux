@@ -3,7 +3,8 @@ namespace Flux.Units
   /// <summary>Angular acceleration, a vector quantity, unit of radians per second square. This is an SI derived quantity.</summary>
   /// <see href="https://en.wikipedia.org/wiki/Acceleration"/>
   public readonly record struct AngularAccelerationVector
-    : System.IFormattable, ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, AngularAccelerationUnit>
+    : System.IFormattable
+    , ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, AngularAccelerationUnit>, IUnitValueConvertible<System.Runtime.Intrinsics.Vector256<double>, AngularAccelerationUnit>
   {
     private readonly System.Runtime.Intrinsics.Vector256<double> m_value;
 

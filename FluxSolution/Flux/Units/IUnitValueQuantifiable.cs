@@ -9,7 +9,7 @@
   /// <para>If use of <see cref="System.IConvertible"/> is desirable, use the return value from <see cref="GetUnitValue(TUnit)"/> for such functionality.</para>
   /// </remarks>
   public interface IUnitValueQuantifiable<TValue, TUnit>
-    : IValueQuantifiable<TValue>
+    : IValueQuantifiable<TValue>, IUnitValueConvertible<TValue, TUnit>
     where TValue : System.IEquatable<TValue>//, System.IComparable<TValue> // System.Numerics.INumber<TValue> // 
     where TUnit : System.Enum
   {
@@ -20,7 +20,13 @@
     /// <param name="from"></param>
     /// <param name="to"></param>
     /// <returns></returns>
-    static abstract TValue ConvertUnit(TValue value, TUnit from, TUnit to);
+    //static abstract TValue ConvertUnit(TValue value, TUnit from, TUnit to);
+
+    //static abstract TValue GetUnitFactor(TUnit unit);
+
+    //static abstract string GetUnitName(TUnit unit, bool preferPlural);
+
+    //static abstract string GetUnitSymbol(TUnit unit, bool preferUnicode);
 
     /// <summary>
     /// <para>Gets the value of the quantity for the specified <paramref name="unit"/>.</para>

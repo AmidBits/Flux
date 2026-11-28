@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Force"/></para>
   /// </summary>
   public readonly record struct Force
-    : System.IComparable, System.IComparable<Force>, System.IFormattable, ISiUnitValueQuantifiable<double, ForceUnit>
+    : System.IComparable, System.IComparable<Force>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, ForceUnit>, IUnitValueConvertible<double, ForceUnit>
   {
     /// <summary>
     /// <para>The gravitational constant is an empirical physical constant involved in the calculation of gravitational effects in Sir Isaac Newton's law of universal gravitation and in Albert Einstein's theory of general relativity. It is also known as the universal gravitational constant, the Newtonian constant of gravitation, or the Cavendish gravitational constant, denoted by the capital letter G.</para>
@@ -89,6 +90,31 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, ForceUnit from, ForceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.ForceUnit unit)
+      => unit switch
+      {
+        Units.ForceUnit.Newton => 1,
+
+        Units.ForceUnit.KilogramForce => 0.101971621,
+        Units.ForceUnit.PoundForce => 0.224808943,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.ForceUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.ForceUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.ForceUnit.Newton => "N",
+
+        Units.ForceUnit.KilogramForce => "kgf",
+        Units.ForceUnit.PoundForce => "lbf",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(ForceUnit unit) => ConvertToUnit(unit, m_newton);
 

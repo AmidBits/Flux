@@ -5,7 +5,7 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Electric_current"/></para>
   /// </summary>
   public readonly record struct ElectricCurrent
-    : System.IComparable, System.IComparable<ElectricCurrent>, System.IEquatable<ElectricCurrent>, System.IFormattable, ISiUnitValueQuantifiable<double, ElectricCurrentUnit>
+    : System.IComparable, System.IComparable<ElectricCurrent>, System.IEquatable<ElectricCurrent>, System.IFormattable, ISiUnitValueQuantifiable<double, ElectricCurrentUnit>, IUnitValueConvertible<double, ElectricCurrentUnit>
   {
     private readonly double m_ampere;
 
@@ -95,6 +95,28 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, ElectricCurrentUnit from, ElectricCurrentUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+    public static double GetUnitFactor(Units.ElectricCurrentUnit unit)
+      => unit switch
+      {
+        Units.ElectricCurrentUnit.Ampere => 1,
+
+        Units.ElectricCurrentUnit.Milliampere => 0.001,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.ElectricCurrentUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.ElectricCurrentUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.ElectricCurrentUnit.Ampere => "A",
+
+        Units.ElectricCurrentUnit.Milliampere => preferUnicode ? "\u3383" : "mA",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(ElectricCurrentUnit unit) => ConvertToUnit(unit, m_ampere);
 

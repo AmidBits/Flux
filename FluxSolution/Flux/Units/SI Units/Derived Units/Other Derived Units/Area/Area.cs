@@ -6,7 +6,8 @@ namespace Flux.Units
   /// </summary>
   /// <remarks>Dimensional relationship: <see cref="Length"/>, <see cref="Area"/> and <see cref="Volume"/>.</remarks>
   public readonly record struct Area
-    : System.IComparable, System.IComparable<Area>, System.IFormattable, ISiUnitValueQuantifiable<double, AreaUnit>
+    : System.IComparable, System.IComparable<Area>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, AreaUnit>, IUnitValueConvertible<double, AreaUnit>
   {
     private readonly double m_value;
 

@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Solid_angle"/></para>
   /// </summary>
   public readonly record struct SolidAngle
-    : System.IComparable, System.IComparable<SolidAngle>, System.IFormattable, ISiUnitValueQuantifiable<double, SolidAngleUnit>
+    : System.IComparable, System.IComparable<SolidAngle>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, SolidAngleUnit>, IUnitValueConvertible<double, SolidAngleUnit>
   {
     private readonly double m_steradian;
 
@@ -80,6 +81,29 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, SolidAngleUnit from, SolidAngleUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.SolidAngleUnit unit)
+      => unit switch
+      {
+        Units.SolidAngleUnit.Steradian => 1,
+
+        Units.SolidAngleUnit.Spat => double.Tau + double.Tau,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.SolidAngleUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.SolidAngleUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.SolidAngleUnit.Steradian => preferUnicode ? "\u33DB" : "sr",
+
+        Units.SolidAngleUnit.Spat => "sp",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(SolidAngleUnit unit) => ConvertToUnit(unit, m_steradian);
 

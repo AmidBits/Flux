@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Illuminance"/></para>
   /// </summary>
   public readonly record struct Illuminance
-    : System.IComparable, System.IComparable<Illuminance>, System.IFormattable, ISiUnitValueQuantifiable<double, IlluminanceUnit>
+    : System.IComparable, System.IComparable<Illuminance>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, IlluminanceUnit>, IUnitValueConvertible<double, IlluminanceUnit>
   {
     private readonly double m_lux;
 
@@ -76,6 +77,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, IlluminanceUnit from, IlluminanceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.IlluminanceUnit unit)
+      => unit switch
+      {
+        Units.IlluminanceUnit.Lux => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.IlluminanceUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.IlluminanceUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.IlluminanceUnit.Lux => preferUnicode ? "\u33D3" : "lx",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(IlluminanceUnit unit) => ConvertToUnit(unit, m_lux);
 

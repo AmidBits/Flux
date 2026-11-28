@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Heat_capacity"/></para>
   /// </summary>
   public readonly record struct HeatCapacity
-    : System.IComparable, System.IComparable<HeatCapacity>, System.IFormattable, ISiUnitValueQuantifiable<double, HeatCapacityUnit>
+    : System.IComparable, System.IComparable<HeatCapacity>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, HeatCapacityUnit>, IUnitValueConvertible<double, HeatCapacityUnit>
   {
     /// <summary>
     /// <para>The Boltzmann constant (kB or k) is the proportionality factor that relates the average relative thermal energy of particles in a gas with the thermodynamic temperature of the gas.</para>

@@ -5,7 +5,7 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Time"/></para>
   /// </summary>
   public readonly record struct Time
-    : System.IComparable, System.IComparable<Time>, System.IEquatable<Time>, System.IFormattable, ISiUnitValueQuantifiable<double, TimeUnit>
+    : System.IComparable, System.IComparable<Time>, System.IEquatable<Time>, System.IFormattable, ISiUnitValueQuantifiable<double, TimeUnit>, IUnitValueConvertible<double, TimeUnit>
   {
     ///// <summary>Amount of time in one picosecond.</summary>
     //public static readonly Time Picosecond = new(MetricPrefix.Pico, 1);
@@ -200,6 +200,38 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, TimeUnit from, TimeUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.TimeUnit unit)
+      => unit switch
+      {
+        Units.TimeUnit.Second => 1,
+
+        Units.TimeUnit.Tick => 0.0000001,
+        Units.TimeUnit.Minute => 60,
+        Units.TimeUnit.Hour => 3600,
+        Units.TimeUnit.Day => 86400,
+        Units.TimeUnit.Week => 604800,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.TimeUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.TimeUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.TimeUnit.Second => "s",
+
+        Units.TimeUnit.Tick => "ticks",
+        Units.TimeUnit.Minute => "min",
+        Units.TimeUnit.Hour => "h",
+        Units.TimeUnit.Day => "d",
+        Units.TimeUnit.Week => "wk",
+        Units.TimeUnit.BeatPerMinute => "bpm",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(TimeUnit unit) => ConvertToUnit(unit, m_second);
 

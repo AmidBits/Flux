@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Velocity"/></para>
   /// </summary>
   public readonly record struct Velocity
-    : System.IFormattable, ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, SpeedUnit>
+    : System.IFormattable
+    , ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, SpeedUnit>, IUnitValueConvertible<System.Runtime.Intrinsics.Vector256<double>, SpeedUnit>
   {
     private readonly System.Runtime.Intrinsics.Vector256<double> m_value;
 

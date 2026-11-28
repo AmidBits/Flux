@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Frequency"/></para>
   /// </summary>
   public readonly record struct Frequency
-    : System.IComparable, System.IComparable<Frequency>, System.IFormattable, ISiUnitValueQuantifiable<double, FrequencyUnit>
+    : System.IComparable, System.IComparable<Frequency>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, FrequencyUnit>, IUnitValueConvertible<double, FrequencyUnit>
   {
     /// <summary>
     /// <para>The fixed numerical value of the caesium frequency (delta)Cs, the unperturbed ground-state hyperfine transition frequency of the caesium 133 atom.</para>
@@ -195,6 +196,27 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, FrequencyUnit from, FrequencyUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.FrequencyUnit unit)
+      => unit switch
+      {
+        Units.FrequencyUnit.Hertz => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.FrequencyUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.FrequencyUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.FrequencyUnit.Hertz => preferUnicode ? "\u3390" : "Hz",
+
+        Units.FrequencyUnit.BeatsPerMinute => "BPM",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(FrequencyUnit unit) => ConvertToUnit(unit, m_hertz);
 

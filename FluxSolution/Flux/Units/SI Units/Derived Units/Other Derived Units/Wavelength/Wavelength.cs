@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Wavelength"/></para>
   /// </summary>
   public readonly record struct Wavelength
-    : System.IComparable, System.IComparable<Wavelength>, System.IFormattable, ISiUnitValueQuantifiable<double, WavelengthUnit>
+    : System.IComparable, System.IComparable<Wavelength>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, WavelengthUnit>, IUnitValueConvertible<double, WavelengthUnit>
   {
     private readonly double m_value;
 

@@ -5,7 +5,8 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Catalysis"/></para>
   /// </summary>
   public readonly record struct CatalyticActivity
-    : System.IComparable, System.IComparable<CatalyticActivity>, System.IFormattable, ISiUnitValueQuantifiable<double, CatalyticActivityUnit>
+    : System.IComparable, System.IComparable<CatalyticActivity>, System.IFormattable
+    , ISiUnitValueQuantifiable<double, CatalyticActivityUnit>, IUnitValueConvertible<double, CatalyticActivityUnit>
   {
     private readonly double m_value;
 
@@ -73,6 +74,25 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, CatalyticActivityUnit from, CatalyticActivityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.CatalyticActivityUnit unit)
+      => unit switch
+      {
+        Units.CatalyticActivityUnit.Katal => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.CatalyticActivityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.CatalyticActivityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.CatalyticActivityUnit.Katal => preferUnicode ? "\u33CF" : "kat",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(CatalyticActivityUnit unit) => ConvertToUnit(unit, m_value);
 

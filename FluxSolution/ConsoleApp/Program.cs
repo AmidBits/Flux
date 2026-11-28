@@ -498,6 +498,27 @@ namespace ConsoleApp
 
     #endregion // Puzzle
 
+    public record Meter
+    {
+      public const double Factor = 1;
+      public double Length { get; }
+    }
+
+    public record Foot
+    {
+      public const double Factor = 0.3048;
+      public double Length { get; }
+    }
+
+    public readonly union Length(Foot, Meter)
+    {
+      public Length GetValue() => this switch
+      {
+        Meter m => m,
+        Foot f => f,
+      };
+    }
+
     private static void TimedMain(string[] _)
     {
       var bw = BinaryInteger.GetBitWidth<System.Numerics.BigInteger>();

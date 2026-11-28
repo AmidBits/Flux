@@ -3,7 +3,8 @@ namespace Flux.Units
   /// <summary>Magnetic flux strength (H), a vector quantity, unit of ampere-per-meter. This is an SI derived quantity.</summary>
   /// <see href="https://en.wikipedia.org/wiki/Magnetic_field"/>
   public readonly record struct MagneticFluxStrengthVector
-    : System.IFormattable, ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, MagneticFluxStrengthUnit>
+    : System.IFormattable
+    , ISiUnitValueQuantifiable<System.Runtime.Intrinsics.Vector256<double>, MagneticFluxStrengthUnit>, IUnitValueConvertible<System.Runtime.Intrinsics.Vector256<double>, MagneticFluxStrengthUnit>
   {
     private readonly System.Runtime.Intrinsics.Vector256<double> m_value;
 

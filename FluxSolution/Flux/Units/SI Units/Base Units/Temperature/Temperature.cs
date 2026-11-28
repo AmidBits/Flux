@@ -5,7 +5,7 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Temperature"/></para>
   /// </summary>
   public readonly record struct Temperature
-    : System.IComparable, System.IComparable<Temperature>, System.IEquatable<Temperature>, System.IFormattable, ISiUnitValueQuantifiable<double, TemperatureUnit>
+    : System.IComparable, System.IComparable<Temperature>, System.IEquatable<Temperature>, System.IFormattable, ISiUnitValueQuantifiable<double, TemperatureUnit>, IUnitValueConvertible<double, TemperatureUnit>
   {
     /// <summary>
     /// <para>Absolute zero is 0 degree Kelvin, or -273.15 degree Celsius.</para>
@@ -125,6 +125,24 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, TemperatureUnit from, TemperatureUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.TemperatureUnit unit)
+      => throw new System.NotImplementedException();
+
+    public static string GetUnitName(Units.TemperatureUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.TemperatureUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.TemperatureUnit.Kelvin => preferUnicode ? "\u212A" : "K",
+
+        Units.TemperatureUnit.Celsius => preferUnicode ? "\u2103" : "\u00B0C",
+        Units.TemperatureUnit.Fahrenheit => preferUnicode ? "\u2109" : "\u00B0F",
+        Units.TemperatureUnit.Rankine => $"\u00B0Ra",
+
+        _ => string.Empty
+      };
 
     public double GetUnitValue(TemperatureUnit unit)
       => ConvertToUnit(unit, m_kelvin);
