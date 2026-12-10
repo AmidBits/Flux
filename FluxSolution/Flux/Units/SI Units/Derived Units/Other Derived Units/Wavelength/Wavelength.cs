@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   public readonly record struct Wavelength
     : System.IComparable, System.IComparable<Wavelength>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, WavelengthUnit>, IUnitValueConvertible<double, WavelengthUnit>
+    , ISiUnitValueQuantifiable<double, WavelengthUnit>
   {
     private readonly double m_value;
 
@@ -82,6 +82,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, WavelengthUnit from, WavelengthUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.WavelengthUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.WavelengthUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.WavelengthUnit.MeterPerRadian => "m/rad",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(WavelengthUnit unit) => ConvertToUnit(unit, m_value);
 

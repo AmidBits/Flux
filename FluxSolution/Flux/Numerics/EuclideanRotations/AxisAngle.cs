@@ -28,7 +28,7 @@ namespace Flux.Numerics.EuclideanRotations
     { }
 
     public AxisAngle(double angleValue, Units.AngleUnit angleUnit, double xValue, Units.LengthUnit xUnit, double yValue, Units.LengthUnit yUnit, double zValue, Units.LengthUnit zUnit)
-      : this(Units.Angle.ConvertFromUnit(angleUnit, angleValue), Units.Length.ConvertFromUnit(xUnit, xValue), Units.Length.ConvertFromUnit(yUnit, yValue), Units.Length.ConvertFromUnit(zUnit, zValue))
+      : this(Units.Angle.ConvertUnit(angleValue, angleUnit, Units.AngleUnit.Radian), Units.Length.ConvertUnit(xValue, xUnit, Units.LengthUnit.Meter), Units.Length.ConvertUnit(yValue, yUnit, Units.LengthUnit.Meter), Units.Length.ConvertUnit(zValue, zUnit, Units.LengthUnit.Meter))
     { }
 
     public void Deconstruct(out double angleRadian, out double x, out double y, out double z) { angleRadian = m_angle; x = m_x; y = m_y; z = m_z; }

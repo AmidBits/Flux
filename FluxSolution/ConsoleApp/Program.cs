@@ -521,9 +521,54 @@ namespace ConsoleApp
 
     private static void TimedMain(string[] _)
     {
+      var blxp = System.Numerics.BigInteger.CreateChecked(2039).GetBitLength;
+      var blxn = System.Numerics.BigInteger.CreateChecked(-2039).GetBitLength;
+      var pes = "Hello%20World%21%2050%25%20off%3F%20C%23%2F.NET%20%26%20Unicode%3A%20caf%C3%A9%2C%20na%C3%AFve%2C%20r%C3%A9sum%C3%A9%2C%20Stra%C3%9Fe%2C%20%C3%B1%2C%20%CE%B1%CE%B2%CE%B3%2C%20%E4%BD%A0%E5%A5%BD%2C%20%F0%9F%98%80";
+
+      var pere = new System.Text.RegularExpressions.Regex(@"((?<Prefix>%)(?<Octet>[0-9A-Fa-f]{2}))");
+
+      var ranges = pere.FindMatches(pes, true);
+
+      var sb = new System.Text.StringBuilder(pes);
+
+      foreach (var range in ranges)
+      {
+        var (index, length) = range.GetOffsetAndLength(pes.Length);
+
+        var octet = pes[range];
+
+        sb.Remove(index, length);
+        sb.Insert(index, (char)int.Parse(octet[1..], System.Globalization.NumberStyles.HexNumber));
+      }
+
+      var pesd = sb.ToString();
+
+      var pesf = pes.AsSpan().DecodeUriPercentEncoding();
+
+      var li = new Flux.Units.Length(10000);
+
+      var f = "LFot";
+      var g = new int[] { 1, 3, 5, 17, 19 };
+
+
+      var tgii = g.AsSpan().TryGetInterpolatedIndex(7, out double interpolatedIndex);
+
+      //g.AsSpan().ToSpanBuilder
+
+      var re = new Regex(@"(?<Unicode>U\+)?(?<Enum>[^:]+)?(?<Format>:.+)?");
+
+      var m = re.Match(f);
+
+      var s = li.ToString("U+nmi", null);
+
+      var bl = 17;
+
+      var max = BinaryInteger.MaxDigitCountForBitLength(bl, 10, false);
+      var min = BinaryInteger.MinDigitCountForBitLength(bl, 10, false);
+
       var bw = BinaryInteger.GetBitWidth<System.Numerics.BigInteger>();
 
-      var (sign, exponent, coefficient) = System.Numerics.Decimal128.AnalyzeDecimal(123.45m);
+      var (sign, exponent, coefficient) = System.Numerics.Decimal128.DecomposeDecimal(123.45m);
 
       NumericTypeInfo.Preload();
 

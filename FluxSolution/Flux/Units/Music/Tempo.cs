@@ -42,6 +42,30 @@ namespace Flux.Units
         _ => value / unit.GetUnitFactor(),
       };
     public static double ConvertUnit(double value, TempoUnit from, TempoUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static double GetUnitFactor(Units.TempoUnit unit)
+      => unit switch
+      {
+        Units.TempoUnit.BeatsPerMinute => 1.0,
+
+        Units.TempoUnit.BeatsPerSecond => 1.0 / 60.0,
+
+        _ => throw new System.ArgumentOutOfRangeException(nameof(unit))
+      };
+
+    public static string GetUnitName(Units.TempoUnit unit, bool preferPlural = false)
+      => unit.ToString();
+
+    public static string GetUnitSymbol(Units.TempoUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.TempoUnit.BeatsPerMinute => "bpm",
+
+        Units.TempoUnit.BeatsPerSecond => "bps",
+
+        _ => string.Empty
+      };
+
     public double GetUnitValue(TempoUnit unit) => ConvertToUnit(unit, m_value);
     public string ToUnitString(TempoUnit unit = TempoUnit.BeatsPerMinute, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
     {

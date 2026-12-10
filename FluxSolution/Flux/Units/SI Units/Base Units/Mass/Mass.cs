@@ -5,8 +5,33 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Mass"/></para>
   /// </summary>
   public readonly record struct Mass
-    : System.IComparable, System.IComparable<Mass>, System.IEquatable<Mass>, System.IFormattable, ISiUnitValueQuantifiable<double, MassUnit>, IUnitValueConvertible<double, MassUnit>
+    : System.IComparable, System.IComparable<Mass>
+    , System.IFormattable
+    , ISiUnitValueQuantifiable<double, MassUnit>
+    , IUnitValueConvertible<double, MassUnit>
   {
+    public static System.Collections.Frozen.FrozenDictionary<MassUnit, double> Factors { get; }
+      = new Dictionary<MassUnit, double>
+      {
+        [MassUnit.Kilogram] = 1,
+        [MassUnit.Gram] = 0.001,
+        [MassUnit.Ounce] = 0.028349523125,
+        [MassUnit.Pound] = 0.45359237,
+        [MassUnit.Tonne] = 1000,
+      }
+      .ToFrozenDictionary();
+
+    public static readonly System.Collections.Frozen.FrozenDictionary<MassUnit, string[]> Symbols
+      = new Dictionary<MassUnit, string[]>
+      {
+        [MassUnit.Kilogram] = ["kg", "\u338F"],
+        [MassUnit.Gram] = ["g"],
+        [MassUnit.Ounce] = ["oz"],
+        [MassUnit.Pound] = ["lb"],
+        [MassUnit.Tonne] = ["t"],
+      }
+      .ToFrozenDictionary();
+
     /// <summary>
     /// <para>In particle physics, the electron mass (symbol: me) is the mass of a stationary electron, also known as the invariant mass of the electron. It is one of the fundamental constants of physics.</para>
     /// <para>This is one of the fundamental physical constants of physics.</para>
@@ -28,7 +53,7 @@ namespace Flux.Units
     /// <param name="value"></param>
     /// <param name="unit"></param>
     /// <exception cref="System.ArgumentOutOfRangeException"></exception>
-    public Mass(double value, MassUnit unit = MassUnit.Kilogram) => m_kilogram = ConvertFromUnit(unit, value);
+    public Mass(double value, MassUnit unit = MassUnit.Kilogram) => m_kilogram = ConvertUnit(value, unit, MassUnit.Kilogram);
 
     /// <summary>
     /// <para>Creates a new instance from the specified <see cref="MetricPrefix"/> (metric multiple) of <see cref="MassUnit.Gram"/>, e.g. <see cref="MetricPrefix.Kilo"/> for kilogram.</para>
@@ -85,62 +110,22 @@ namespace Flux.Units
       => MetricPrefix.Kilo.ConvertPrefix(m_kilogram, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
-      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + MassUnit.Gram.GetUnitSymbol();
+      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(MassUnit.Gram);
 
     #endregion // ISiUnitValueQuantifiable<>
 
     #region IUnitValueQuantifiable<>
 
-    public static double ConvertFromUnit(MassUnit unit, double value)
-      => unit switch
-      {
-        MassUnit.Kilogram => value,
-
-        _ => unit.GetUnitFactor() * value,
-      };
-
-    public static double ConvertToUnit(MassUnit unit, double value)
-      => unit switch
-      {
-        MassUnit.Kilogram => value,
-
-        _ => value / unit.GetUnitFactor(),
-      };
-
-    public static double ConvertUnit(double value, MassUnit from, MassUnit to)
-      => ConvertToUnit(to, ConvertFromUnit(from, value));
-
-    public static double GetUnitFactor(Units.MassUnit unit)
-      => unit switch
-      {
-        Units.MassUnit.Kilogram => 1,
-
-        Units.MassUnit.Gram => 0.001,
-        Units.MassUnit.Ounce => 0.028349523125,
-        Units.MassUnit.Pound => 0.45359237,
-        Units.MassUnit.Tonne => 1000,
-
-        _ => double.NaN
-      };
+    public static double ConvertUnit(double value, MassUnit from, MassUnit to) => from == to ? value : value * Factors[from] / Factors[to];
 
     public static string GetUnitName(Units.MassUnit unit, bool preferPlural)
       => unit.ToString().ToPluralUnitName(preferPlural);
 
     public static string GetUnitSymbol(Units.MassUnit unit, bool preferUnicode = false)
-      => unit switch
-      {
-        Units.MassUnit.Kilogram => preferUnicode ? "\u338F" : "kg",
-
-        Units.MassUnit.Gram => "g",
-        Units.MassUnit.Ounce => "oz",
-        Units.MassUnit.Pound => "lb",
-        Units.MassUnit.Tonne => "t",
-
-        _ => string.Empty
-      };
+      => Symbols.TryGetValue(unit, out var symbols) ? (preferUnicode ? symbols.Last() : symbols.First()) : string.Empty;
 
     public double GetUnitValue(MassUnit unit)
-      => ConvertToUnit(unit, m_kilogram);
+      => ConvertUnit(m_kilogram, MassUnit.Kilogram, unit);
 
     public string ToUnitString(MassUnit unit = MassUnit.Kilogram, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
     {
@@ -148,7 +133,7 @@ namespace Flux.Units
 
       return value.ToString(format, formatProvider)
         + spacing.ToSpacingString()
-        + (fullName ? unit.GetUnitName(Number.IsConsideredPlural(value)) : unit.GetUnitSymbol(false));
+        + (fullName ? GetUnitName(unit, Number.IsConsideredPlural(value)) : GetUnitSymbol(unit, false));
     }
 
     #endregion // IUnitValueQuantifiable<>

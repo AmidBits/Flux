@@ -95,6 +95,25 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, PowerRatioUnit from, PowerRatioUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.PowerRatioUnit unit)
+      => unit switch
+      {
+        Units.PowerRatioUnit.DecibelWatt => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.PowerRatioUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.PowerRatioUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.PowerRatioUnit.DecibelWatt => "dBW",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(PowerRatioUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(PowerRatioUnit unit = PowerRatioUnit.DecibelWatt, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

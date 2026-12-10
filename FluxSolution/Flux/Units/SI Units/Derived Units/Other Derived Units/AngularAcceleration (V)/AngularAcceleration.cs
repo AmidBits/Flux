@@ -87,6 +87,25 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, AngularAccelerationUnit from, AngularAccelerationUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.AngularAccelerationUnit unit)
+      => unit switch
+      {
+        Units.AngularAccelerationUnit.RadianPerSecondSquared => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.AngularAccelerationUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.AngularAccelerationUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.AngularAccelerationUnit.RadianPerSecondSquared => preferUnicode ? "\u33AF" : "rad/s²",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(AngularAccelerationUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(AngularAccelerationUnit unit = AngularAccelerationUnit.RadianPerSecondSquared, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

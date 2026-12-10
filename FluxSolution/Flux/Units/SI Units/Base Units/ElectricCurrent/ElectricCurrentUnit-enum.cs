@@ -5,6 +5,5 @@ namespace Flux.Units
   {
     /// <summary>This is the default unit for <see cref="ElectricCurrent"/>.</summary>
     Ampere,
-    Milliampere,
   }
 }

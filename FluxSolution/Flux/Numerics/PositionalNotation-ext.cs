@@ -17,7 +17,7 @@ namespace Flux
     {
       BinaryInteger.AssertRadix(radix, out TInteger rdx);
 
-      positionalNotationIndices = [with(BinaryInteger.MaxRepresentableDigitCount(TInteger.Abs(value).GetShortestBitLength(), radix, false))];
+      positionalNotationIndices = [with(BinaryInteger.MaxDigitCountForBitLength(TInteger.Abs(value).GetShortestBitLength(), radix, false))];
 
       while (!TInteger.IsZero(value))
       {

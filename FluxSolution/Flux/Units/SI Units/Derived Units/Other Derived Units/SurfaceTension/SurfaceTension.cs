@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   public readonly record struct SurfaceTension
     : System.IComparable, System.IComparable<SurfaceTension>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, SurfaceTensionUnit>, IUnitValueConvertible<double, SurfaceTensionUnit>
+    , ISiUnitValueQuantifiable<double, SurfaceTensionUnit>
   {
     private readonly double m_value;
 
@@ -82,6 +82,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, SurfaceTensionUnit from, SurfaceTensionUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.SurfaceTensionUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.SurfaceTensionUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.SurfaceTensionUnit.NewtonPerMeter => "N/m",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(SurfaceTensionUnit unit) => ConvertToUnit(unit, m_value);
 

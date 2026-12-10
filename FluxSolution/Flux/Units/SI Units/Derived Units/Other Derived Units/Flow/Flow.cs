@@ -81,6 +81,31 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, FlowUnit from, FlowUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.FlowUnit unit)
+      => unit switch
+      {
+        Units.FlowUnit.CubicMeterPerSecond => 1,
+
+        Units.FlowUnit.USGallonPerMinute => 15850.323074494,
+        Units.FlowUnit.Sverdrup => 1000000,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.FlowUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.FlowUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.FlowUnit.CubicMeterPerSecond => "m³/s",
+
+        Units.FlowUnit.USGallonPerMinute => "gpm (US)",
+        Units.FlowUnit.Sverdrup => "Sv",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(FlowUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(FlowUnit unit = FlowUnit.CubicMeterPerSecond, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

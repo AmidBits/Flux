@@ -426,7 +426,7 @@ namespace Flux
       /// <param name="altitudeUnit">The <see cref="Units.Length"/> of the altitude.</param>
       /// <exception cref="System.ArgumentOutOfRangeException"></exception>
       public GeographicCoordinate(double latitudeValue, Units.AngleUnit latitudeUnit, double longitudeValue, Units.AngleUnit longitudeUnit, double altitudeValue = 1, Units.LengthUnit altitudeUnit = Units.LengthUnit.Meter)
-        : this(Units.Angle.ConvertFromUnit(latitudeUnit, latitudeValue), Units.Angle.ConvertFromUnit(longitudeUnit, longitudeValue), Units.Length.ConvertFromUnit(altitudeUnit, altitudeValue))
+        : this(Units.Angle.ConvertUnit(latitudeValue, latitudeUnit, Units.AngleUnit.Radian), Units.Angle.ConvertUnit(longitudeValue, longitudeUnit, Units.AngleUnit.Radian), Units.Length.ConvertUnit(altitudeValue, altitudeUnit, Units.LengthUnit.Meter))
       { }
 
       /// <summary>

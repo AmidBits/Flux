@@ -229,6 +229,31 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, AreaUnit from, AreaUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.AreaUnit unit)
+      => unit switch
+      {
+        Units.AreaUnit.SquareMeter => 1,
+
+        Units.AreaUnit.Hectare => 10000,
+        Units.AreaUnit.Acre => 4046.85642,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.AreaUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.AreaUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.AreaUnit.SquareMeter => preferUnicode ? "\u33A1" : "m²",
+
+        Units.AreaUnit.Acre => "ac",
+        Units.AreaUnit.Hectare => preferUnicode ? "\u33CA" : "ha",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(AreaUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(AreaUnit unit = AreaUnit.SquareMeter, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

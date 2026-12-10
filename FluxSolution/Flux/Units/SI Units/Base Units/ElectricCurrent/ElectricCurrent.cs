@@ -5,11 +5,27 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Electric_current"/></para>
   /// </summary>
   public readonly record struct ElectricCurrent
-    : System.IComparable, System.IComparable<ElectricCurrent>, System.IEquatable<ElectricCurrent>, System.IFormattable, ISiUnitValueQuantifiable<double, ElectricCurrentUnit>, IUnitValueConvertible<double, ElectricCurrentUnit>
+    : System.IComparable, System.IComparable<ElectricCurrent>
+    , System.IFormattable
+    , ISiUnitValueQuantifiable<double, ElectricCurrentUnit>
   {
+    private static readonly System.Collections.Frozen.FrozenDictionary<ElectricCurrentUnit, double> Factors
+      = new Dictionary<ElectricCurrentUnit, double>
+      {
+        [ElectricCurrentUnit.Ampere] = 1,
+      }
+      .ToFrozenDictionary();
+
+    public static readonly System.Collections.Frozen.FrozenDictionary<ElectricCurrentUnit, string[]> Symbols
+      = new Dictionary<ElectricCurrentUnit, string[]>
+      {
+        [ElectricCurrentUnit.Ampere] = ["A"],
+      }
+      .ToFrozenDictionary();
+
     private readonly double m_ampere;
 
-    public ElectricCurrent(double value, ElectricCurrentUnit unit = ElectricCurrentUnit.Ampere) => m_ampere = ConvertFromUnit(unit, value);
+    public ElectricCurrent(double value, ElectricCurrentUnit unit = ElectricCurrentUnit.Ampere) => m_ampere = value;
 
     /// <summary>
     /// <para>Creates a new instance from the specified <see cref="MetricPrefix"/> (metric multiple) of <see cref="ElectricCurrentUnit.Ampere"/>, e.g. <see cref="MetricPrefix.Milli"/> for milliamperes.</para>
@@ -72,53 +88,19 @@ namespace Flux.Units
     public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_ampere, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
-      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + ElectricCurrentUnit.Ampere.GetUnitSymbol();
+      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(ElectricCurrentUnit.Ampere);
 
     #endregion // ISiPrefixValueQuantifiable<>
 
     #region IUnitValueQuantifiable<>
 
-    public static double ConvertFromUnit(ElectricCurrentUnit unit, double value)
-      => unit switch
-      {
-        ElectricCurrentUnit.Ampere => value,
-
-        _ => unit.GetUnitFactor() * value,
-      };
-
-    public static double ConvertToUnit(ElectricCurrentUnit unit, double value)
-      => unit switch
-      {
-        ElectricCurrentUnit.Ampere => value,
-
-        _ => value / unit.GetUnitFactor(),
-      };
-
-    public static double ConvertUnit(double value, ElectricCurrentUnit from, ElectricCurrentUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
-    public static double GetUnitFactor(Units.ElectricCurrentUnit unit)
-      => unit switch
-      {
-        Units.ElectricCurrentUnit.Ampere => 1,
-
-        Units.ElectricCurrentUnit.Milliampere => 0.001,
-
-        _ => double.NaN
-      };
-
     public static string GetUnitName(Units.ElectricCurrentUnit unit, bool preferPlural)
       => unit.ToString().ToPluralUnitName(preferPlural);
 
     public static string GetUnitSymbol(Units.ElectricCurrentUnit unit, bool preferUnicode = false)
-      => unit switch
-      {
-        Units.ElectricCurrentUnit.Ampere => "A",
+      => "A";
 
-        Units.ElectricCurrentUnit.Milliampere => preferUnicode ? "\u3383" : "mA",
-
-        _ => string.Empty,
-      };
-
-    public double GetUnitValue(ElectricCurrentUnit unit) => ConvertToUnit(unit, m_ampere);
+    public double GetUnitValue(ElectricCurrentUnit unit) => m_ampere;
 
     public string ToUnitString(ElectricCurrentUnit unit = ElectricCurrentUnit.Ampere, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
     {
@@ -126,7 +108,7 @@ namespace Flux.Units
 
       return value.ToString(format, formatProvider)
         + spacing.ToSpacingString()
-        + (fullName ? unit.GetUnitName(Number.IsConsideredPlural(value)) : unit.GetUnitSymbol(false));
+        + (fullName ? GetUnitName(unit, Number.IsConsideredPlural(value)) : GetUnitSymbol(unit, false));
     }
 
     #endregion // IUnitValueQuantifiable<>

@@ -4,6 +4,17 @@ namespace Flux
   {
     extension(System.Numerics.BigInteger)
     {
+      public static System.Numerics.BigInteger CreateLsbMask<TInteger>(TInteger count)
+        where TInteger : System.Numerics.IBinaryInteger<TInteger>
+      {
+        System.ArgumentOutOfRangeException.ThrowIfNegative(count);
+
+        if (TInteger.IsZero(count))
+          return System.Numerics.BigInteger.Zero;
+
+        return System.Numerics.BigInteger.One << int.CreateChecked(count - TInteger.One);
+      }
+
       #region DigitCount
 
       /// <summary>

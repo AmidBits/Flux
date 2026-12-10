@@ -2,8 +2,6 @@ namespace Flux
 {
   public static class NumericTypeInfo
   {
-    public static int Count = 0;
-
     /// <summary>
     /// <para>The width, in bits, of a native-sized value in the current process.</para>
     /// </summary>
@@ -73,8 +71,6 @@ namespace Flux
 
     static NumericTypeInfo()
     {
-      NumericTypeInfo.Count++;
-
       foreach (var type in typeof(TNumberBase).GetCachedInterfaces()) // GetCachedInterfaces expands generic type descriptions.
       {
         var name = type.GetNameWithoutExtras();
@@ -434,8 +430,6 @@ namespace Flux
     public static string ToStringEx()
     {
       var sb = new System.Text.StringBuilder();
-
-      sb.Append($"{NumericTypeInfo.Count} : ");
 
       sb.Append(m_type.FullName);
 

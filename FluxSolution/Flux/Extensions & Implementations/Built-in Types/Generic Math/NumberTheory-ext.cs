@@ -234,15 +234,11 @@
           {
             var e = TInteger.Zero;
 
-            TInteger remainder;
-
-            do
+            while (TInteger.IsZero(number % i))
             {
+              number /= i;
               e++;
-
-              (number, remainder) = TInteger.DivRem(number, i);
             }
-            while (TInteger.IsZero(remainder));
 
             count *= e + TInteger.One;
           }
@@ -269,34 +265,25 @@
 
         var aliquot = number; // Need to remember the original number for calculating the aliquot sum, which is the sum of proper divisors (excluding itself).
 
-        for (var i = TInteger.CreateChecked(2); i * i <= number; i++)
+        for (var i = TInteger.CreateChecked(2); i <= number / i; i++)
         {
-          if (TInteger.IsZero(number % i))
+          if (!TInteger.IsZero(number % i))
+            continue;
+
+          var exponent = 0;
+
+          while (TInteger.IsZero(number % i))
           {
-            var e = 0;
-
-            TInteger remainder;
-
-            do
-            {
-              e++;
-
-              (number, remainder) = TInteger.DivRem(number, i);
-            }
-            while (TInteger.IsZero(remainder));
-
-            var add = TInteger.Zero;
-            var pow = TInteger.One;
-
-            do
-            {
-              add += pow;
-              pow *= i;
-            }
-            while (e-- > 0);
-
-            sum *= add;
+            number /= i;
+            exponent++;
           }
+
+          var pPow = TInteger.One;
+
+          for (var k = 0; k < exponent + 1; k++)
+            pPow *= i;
+
+          sum *= (pPow - TInteger.One) / (i - TInteger.One);
         }
 
         if (number > TInteger.One)

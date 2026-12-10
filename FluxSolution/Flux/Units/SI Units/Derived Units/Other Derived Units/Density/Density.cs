@@ -81,6 +81,28 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, DensityUnit from, DensityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+    public static double GetUnitFactor(Units.DensityUnit unit)
+      => unit switch
+      {
+        Units.DensityUnit.KilogramPerCubicMeter => 1,
+
+        Units.DensityUnit.GramPerCubicMeter => 1000,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.DensityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.DensityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.DensityUnit.KilogramPerCubicMeter => "kg/m³",
+
+        Units.DensityUnit.GramPerCubicMeter => "g/m³",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(DensityUnit unit) => ConvertToUnit(unit, m_value);
 

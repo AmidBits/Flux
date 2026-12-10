@@ -109,7 +109,7 @@ namespace Flux
       , System.Numerics.ISubtractionOperators<BigRational, BigRational, BigRational>, System.Numerics.ISubtractionOperators<BigRational, System.Numerics.BigInteger, BigRational>
       , System.Numerics.IUnaryNegationOperators<BigRational, BigRational>
       , System.Numerics.IUnaryPlusOperators<BigRational, BigRational>
-      , Units.IValueQuantifiable<System.Numerics.Decimal128>
+      , Units.IValueQuantifiable<double>
     {
       public static readonly BigRational EpsilonLikeDouble = new(1, 1_000_000_000_000_000, false);
       public static readonly BigRational EpsilonLikeSingle = new(1, 1_000_000, false);
@@ -1234,7 +1234,7 @@ namespace Flux
 
       #region IValueQuantifiable<>
 
-      public System.Numerics.Decimal128 Value => System.Numerics.Decimal128.CreateChecked(m_numerator) / System.Numerics.Decimal128.CreateChecked(m_denominator);
+      public double Value => double.CreateChecked(m_numerator) / double.CreateChecked(m_denominator);
 
       #endregion // IValueQuantifiable<>
 

@@ -95,6 +95,25 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, AmplitudeRatioUnit from, AmplitudeRatioUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.AmplitudeRatioUnit unit)
+      => unit switch
+      {
+        Units.AmplitudeRatioUnit.DecibelVolt => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.AmplitudeRatioUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.AmplitudeRatioUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.AmplitudeRatioUnit.DecibelVolt => "dBV",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(AmplitudeRatioUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(AmplitudeRatioUnit unit = AmplitudeRatioUnit.DecibelVolt, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

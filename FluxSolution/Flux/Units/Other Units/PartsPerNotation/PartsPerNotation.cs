@@ -81,6 +81,43 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, PartsPerNotationUnit from, PartsPerNotationUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.PartsPerNotationUnit unit)
+      => unit switch
+      {
+        Units.PartsPerNotationUnit.One => 1,
+
+        Units.PartsPerNotationUnit.PartPerBillion => 1e9,
+        Units.PartsPerNotationUnit.PartPerMillion => 1e6,
+        Units.PartsPerNotationUnit.PartPerQuadrillion => 1e15,
+        Units.PartsPerNotationUnit.PartPerTrillion => 1e12,
+        Units.PartsPerNotationUnit.PerCentMille => 1e5,
+        Units.PartsPerNotationUnit.PerMille => 1e3,
+        Units.PartsPerNotationUnit.PerMyriad => 1e4,
+        Units.PartsPerNotationUnit.Percent => 1e2,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.PartsPerNotationUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.PartsPerNotationUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.PartsPerNotationUnit.One => "pp1",
+
+        Units.PartsPerNotationUnit.PartPerBillion => "ppb",
+        Units.PartsPerNotationUnit.PartPerMillion => preferUnicode ? "\u33D9" : "ppm",
+        Units.PartsPerNotationUnit.PartPerQuadrillion => "ppq",
+        Units.PartsPerNotationUnit.PartPerTrillion => "ppt",
+        Units.PartsPerNotationUnit.PerCentMille => "pcm",
+        Units.PartsPerNotationUnit.PerMille => "\u2030",
+        Units.PartsPerNotationUnit.PerMyriad => "\u2031",
+        Units.PartsPerNotationUnit.Percent => "\u0025",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(PartsPerNotationUnit unit) => ConvertToUnit(unit, m_parts);
 
     public string ToUnitString(PartsPerNotationUnit unit = PartsPerNotationUnit.One, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

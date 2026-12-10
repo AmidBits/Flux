@@ -52,7 +52,7 @@ namespace Flux.Numerics
     /// <param name="angle"></param>
     /// <param name="unit"></param>
     /// <returns></returns>
-    public static Slope FromAngleOfInclination(double angle, Units.AngleUnit unit) => new(double.Tan(Units.Angle.ConvertFromUnit(unit, angle)));
+    public static Slope FromAngleOfInclination(double angle, Units.AngleUnit unit) => new(double.Tan(Units.Angle.ConvertUnit(angle, unit, Units.AngleUnit.Radian)));
 
     /// <summary>
     /// <para><see href="https://en.wikipedia.org/wiki/Grade_(slope)"/></para>

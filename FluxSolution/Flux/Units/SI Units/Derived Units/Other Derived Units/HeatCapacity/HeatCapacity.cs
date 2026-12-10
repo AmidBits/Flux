@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   public readonly record struct HeatCapacity
     : System.IComparable, System.IComparable<HeatCapacity>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, HeatCapacityUnit>, IUnitValueConvertible<double, HeatCapacityUnit>
+    , ISiUnitValueQuantifiable<double, HeatCapacityUnit>
   {
     /// <summary>
     /// <para>The Boltzmann constant (kB or k) is the proportionality factor that relates the average relative thermal energy of particles in a gas with the thermodynamic temperature of the gas.</para>
@@ -85,6 +85,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, HeatCapacityUnit from, HeatCapacityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.HeatCapacityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.HeatCapacityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.HeatCapacityUnit.JoulePerKelvin => "J/K",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(HeatCapacityUnit unit) => ConvertToUnit(unit, m_value);
 

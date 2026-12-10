@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   public readonly record struct MagneticFluxStrength
     : System.IComparable, System.IComparable<MagneticFluxStrength>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, MagneticFluxStrengthUnit>, IUnitValueConvertible<double, MagneticFluxStrengthUnit>
+    , ISiUnitValueQuantifiable<double, MagneticFluxStrengthUnit>
   {
     private readonly double m_value;
 
@@ -74,6 +74,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, MagneticFluxStrengthUnit from, MagneticFluxStrengthUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.MagneticFluxStrengthUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.MagneticFluxStrengthUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.MagneticFluxStrengthUnit.AmperePerMeter => "A/m",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(MagneticFluxStrengthUnit unit) => ConvertToUnit(unit, m_value);
 

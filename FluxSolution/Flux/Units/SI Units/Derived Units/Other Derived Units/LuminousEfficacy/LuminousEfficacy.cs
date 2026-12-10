@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   public readonly record struct LuminousEfficacy
     : System.IComparable, System.IComparable<LuminousEfficacy>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, LuminousEfficacyUnit>, IUnitValueConvertible<double, LuminousEfficacyUnit>
+    , ISiUnitValueQuantifiable<double, LuminousEfficacyUnit>
   {
     /// <summary>
     /// <para>The luminous efficacy of monochromatic radiation of frequency 5.40×1014 Hz (540 THz) - a frequency of green-colored light at approximately the peak sensitivity of the human eye - Kcd (where the subscript "cd" is the symbol for candela) is exactly 683 lumens per watt.</para>
@@ -87,6 +87,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, LuminousEfficacyUnit from, LuminousEfficacyUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.LuminousEfficacyUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.LuminousEfficacyUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.LuminousEfficacyUnit.LumenPerWatt => "lm/W",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(LuminousEfficacyUnit unit) => ConvertToUnit(unit, m_value);
 

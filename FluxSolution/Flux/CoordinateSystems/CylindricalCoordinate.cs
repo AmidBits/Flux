@@ -29,9 +29,9 @@ namespace Flux.CoordinateSystems
 
     public CylindricalCoordinate(double radiusValue, Units.LengthUnit radiusUnit, double azimuthValue, Units.AngleUnit azimuthUnit, double heightValue, Units.LengthUnit heightUnit)
     {
-      m_radius = Units.Length.ConvertFromUnit(radiusUnit, radiusValue);
-      m_azimuth = Units.Angle.ConvertFromUnit(azimuthUnit, azimuthValue);
-      m_height = Units.Length.ConvertFromUnit(heightUnit, heightValue);
+      m_radius = Units.Length.ConvertUnit(radiusValue, radiusUnit, Units.LengthUnit.Meter);
+      m_azimuth = Units.Angle.ConvertUnit(azimuthValue, azimuthUnit, Units.AngleUnit.Radian);
+      m_height = Units.Length.ConvertUnit(heightValue, heightUnit, Units.LengthUnit.Meter);
     }
 
     public CylindricalCoordinate(double radiusMeter, double azimuthRadian, double heightMeter)

@@ -6,8 +6,48 @@ namespace Flux.Units
   /// </summary>
   /// <remarks>Dimensional relationship: <see cref="Length"/>, <see cref="Area"/> and <see cref="Volume"/>.</remarks>
   public readonly record struct Length
-    : System.IComparable, System.IComparable<Length>, System.IEquatable<Length>, System.IFormattable, ISiUnitValueQuantifiable<double, LengthUnit>, IUnitValueConvertible<double, LengthUnit>
+    : System.IComparable, System.IComparable<Length>
+    , System.IEquatable<Length>
+    , System.IFormattable
+    , ISiUnitValueQuantifiable<double, LengthUnit>
+    , IUnitValueConvertible<double, LengthUnit>
   {
+    private static readonly System.Collections.Frozen.FrozenDictionary<LengthUnit, double> Factors
+      = new Dictionary<LengthUnit, double>
+      {
+        [LengthUnit.Meter] = 1,
+        [LengthUnit.AstronomicalUnit] = 149597870700,
+        [LengthUnit.Fathom] = 1.8288,
+        [LengthUnit.Foot] = 0.3048,
+        [LengthUnit.Inch] = 0.0254,
+        [LengthUnit.LightYear] = 9460730472580800,
+        [LengthUnit.Mile] = 1609.344,
+        [LengthUnit.NauticalMile] = 1852,
+        [LengthUnit.Parsec] = 30856775814913672,
+        [LengthUnit.Twip] = 0.0000176389,
+        [LengthUnit.Yard] = 0.9144,
+        [LengthUnit.Ångström] = 1E-10,
+      }
+      .ToFrozenDictionary();
+
+    public static readonly System.Collections.Frozen.FrozenDictionary<LengthUnit, string[]> Symbols
+      = new Dictionary<LengthUnit, string[]>
+      {
+        [LengthUnit.Meter] = ["m"],
+        [LengthUnit.AstronomicalUnit] = ["au", "\u3373"],
+        [LengthUnit.Fathom] = ["ftm"],
+        [LengthUnit.Foot] = ["ft"],
+        [LengthUnit.Inch] = ["in", "\u33CC"],
+        [LengthUnit.LightYear] = ["ly"],
+        [LengthUnit.Mile] = ["mi"],
+        [LengthUnit.NauticalMile] = ["nmi"], // There is no single internationally agreed symbol. Others used are "N", "NM", "nmi" and "nm".
+        [LengthUnit.Parsec] = ["pc", "\u3376"],
+        [LengthUnit.Twip] = ["twip"],
+        [LengthUnit.Yard] = ["yd"],
+        [LengthUnit.Ångström] = ["Å", "\u212B"],
+      }
+      .ToFrozenDictionary();
+
     /// <summary>
     /// <para>The length of one parsec (in meters).</para>
     /// </summary>
@@ -15,7 +55,7 @@ namespace Flux.Units
 
     private readonly double m_meter;
 
-    public Length(double value, LengthUnit unit = LengthUnit.Meter) => m_meter = ConvertFromUnit(unit, value);
+    public Length(double value, LengthUnit unit = LengthUnit.Meter) => m_meter = ConvertUnit(value, unit, LengthUnit.Meter);
 
     /// <summary>
     /// <para>Creates a new instance from the specified <see cref="MetricPrefix"/> (i.e. metric multiple) of <see cref="TimeUnit.Meter"/>, e.g. <see cref="MetricPrefix.Milli"/> and <paramref name="meter"/> for millimeter.</para>
@@ -178,7 +218,23 @@ namespace Flux.Units
     public int CompareTo(Length other) => m_meter.CompareTo(other.m_meter);
 
     // IFormattable
-    public string ToString(string? format, System.IFormatProvider? formatProvider) => ToSiUnitString(MetricPrefix.Unprefixed);
+    public string ToString(string? format, System.IFormatProvider? formatProvider)
+    {
+      if (format is not null)
+      {
+        var re = new System.Text.RegularExpressions.Regex(@"(?<Unicode>U\+)?(?<Enum>[^:]+)?(?<Format>:.+)?");
+
+        var m = re.Match(format);
+
+        var unit = Symbols.FindAnyInSymbols(m.Groups["Enum"].Value) is var (index, _, _) && index >= 0 ? Symbols.Keys[index] : LengthUnit.Meter;
+
+        var value = ConvertUnit(m_meter, LengthUnit.Meter, unit);
+
+        return $"{string.Format(formatProvider, (m.Groups["Format"].Success ? $"{{0{m.Groups["Format"].Value}}}" : "{0}"), value)} {GetUnitSymbol(unit, m.Groups["Unicode"].Success)}";
+      }
+
+      return $"{m_meter} {GetUnitSymbol(LengthUnit.Meter, false)}";
+    }
 
     #region ISiUnitValueQuantifiable<>
 
@@ -191,69 +247,16 @@ namespace Flux.Units
 
     #region IUnitValueQuantifiable<>
 
-    public static double ConvertFromUnit(LengthUnit unit, double value)
-      => unit switch
-      {
-        LengthUnit.Meter => value,
-
-        _ => GetUnitFactor(unit) * value,
-      };
-
-    public static double ConvertToUnit(LengthUnit unit, double value)
-      => unit switch
-      {
-        LengthUnit.Meter => value,
-
-        _ => value / GetUnitFactor(unit),
-      };
-
-    public static double ConvertUnit(double value, LengthUnit from, LengthUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
-
-    public static double GetUnitFactor(LengthUnit unit)
-      => unit switch
-      {
-        Units.LengthUnit.Meter => 1,
-
-        Units.LengthUnit.AstronomicalUnit => 149597870700,
-        Units.LengthUnit.Fathom => 1.8288,
-        Units.LengthUnit.Foot => 0.3048,
-        Units.LengthUnit.Inch => 0.0254,
-        Units.LengthUnit.LightYear => 9460730472580800,
-        Units.LengthUnit.Mile => 1609.344,
-        Units.LengthUnit.NauticalMile => 1852,
-        Units.LengthUnit.Parsec => 30856775814913672,
-        Units.LengthUnit.Twip => 0.0000176389, // 1 / 1.7639E-5,
-        Units.LengthUnit.Yard => 0.9144,
-        Units.LengthUnit.Ångström => 1E-10,
-
-        _ => double.NaN
-      };
+    public static double ConvertUnit(double value, LengthUnit from, LengthUnit to) => from == to ? value : value * Factors[from] / Factors[to];
 
     public static string GetUnitName(LengthUnit unit, bool preferPlural)
       => unit.ToString().ToPluralUnitName(preferPlural);
 
     public static string GetUnitSymbol(LengthUnit unit, bool preferUnicode)
-      => unit switch
-      {
-        Units.LengthUnit.Meter => "m",
-
-        Units.LengthUnit.AstronomicalUnit => preferUnicode ? "\u3373" : "au",
-        Units.LengthUnit.Fathom => "ftm",
-        Units.LengthUnit.Foot => "ft",
-        Units.LengthUnit.Inch => preferUnicode ? "\u33CC" : "in",
-        Units.LengthUnit.LightYear => "ly",
-        Units.LengthUnit.Mile => "mi",
-        Units.LengthUnit.NauticalMile => "nmi", // There is no single internationally agreed symbol. Others used are "N", "NM", "nmi" and "nm".
-        Units.LengthUnit.Parsec => preferUnicode ? "\u3376" : "pc",
-        Units.LengthUnit.Twip => "twip",
-        Units.LengthUnit.Yard => "yd",
-        Units.LengthUnit.Ångström => preferUnicode ? "\u212B" : "Å",
-
-        _ => string.Empty,
-      };
+      => Symbols.TryGetValue(unit, out var symbols) ? (preferUnicode ? symbols.Last() : symbols.First()) : string.Empty;
 
     public double GetUnitValue(LengthUnit unit)
-      => ConvertToUnit(unit, m_meter);
+      => ConvertUnit(m_meter, LengthUnit.Meter, unit);
 
     public string ToUnitString(LengthUnit unit = LengthUnit.Meter, string? format = null, System.IFormatProvider? provider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
     {

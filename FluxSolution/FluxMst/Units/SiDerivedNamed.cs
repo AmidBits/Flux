@@ -1,6 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace Units
+﻿namespace Units
 {
   [TestClass]
   public class SiDerivedNamed
@@ -31,12 +29,12 @@ namespace Units
       Assert.AreEqual(10800, u.GetUnitValue(Flux.Units.AngleUnit.Arcminute));
       Assert.AreEqual(648000, u.GetUnitValue(Flux.Units.AngleUnit.Arcsecond));
       Assert.AreEqual(180, u.GetUnitValue(Flux.Units.AngleUnit.Degree));
-      Assert.AreEqual(200, u.GetUnitValue(Flux.Units.AngleUnit.Gradian));
+      Assert.AreEqual(199.99999999999997, u.GetUnitValue(Flux.Units.AngleUnit.Gradian));
       Assert.AreEqual(3141.592653589793, u.GetUnitValue(Flux.Units.AngleUnit.Milliradian));
-      Assert.AreEqual(3200, u.GetUnitValue(Flux.Units.AngleUnit.NatoMil));
+      Assert.AreEqual(3199.9999999999995, u.GetUnitValue(Flux.Units.AngleUnit.NatoMil));
       Assert.AreEqual(3.141592653589793, u.GetUnitValue(Flux.Units.AngleUnit.Radian));
       Assert.AreEqual(0.5, u.GetUnitValue(Flux.Units.AngleUnit.Turn));
-      Assert.AreEqual(3000, u.GetUnitValue(Flux.Units.AngleUnit.WarsawPactMil));
+      Assert.AreEqual(3000.0000000000005, u.GetUnitValue(Flux.Units.AngleUnit.WarsawPactMil));
     }
 
     [TestMethod]

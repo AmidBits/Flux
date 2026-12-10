@@ -61,7 +61,7 @@ namespace Flux
       public static string ToDecimalString(TInteger value, int minLength = 1, string? alphabet = null, char negativeSymbol = '\u002D')
       {
         if (minLength <= 0)
-          minLength = MaxRepresentableDigitCount(value.BitWidth, 10, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
+          minLength = MaxDigitCountForBitLength(value.BitWidth, 10, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
 
         alphabet ??= System.Text.Encoding.Base62;
 
@@ -96,7 +96,7 @@ namespace Flux
       public static string ToHexadecimalString(TInteger value, int minLength = 1, string? alphabet = null)
       {
         if (minLength <= 0)
-          minLength = MaxRepresentableDigitCount(value.BitWidth, 16, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
+          minLength = MaxDigitCountForBitLength(value.BitWidth, 16, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
 
         alphabet ??= System.Text.Encoding.Base62;
 
@@ -131,7 +131,7 @@ namespace Flux
       public static string ToOctalString(TInteger value, int minLength = 1, string? alphabet = null)
       {
         if (minLength <= 0)
-          minLength = MaxRepresentableDigitCount(value.BitWidth, 8, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
+          minLength = MaxDigitCountForBitLength(value.BitWidth, 8, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
 
         alphabet ??= System.Text.Encoding.Base62;
 
@@ -196,7 +196,7 @@ namespace Flux
           return ToHexadecimalString(value, minLength, alphabet);
         else
         {
-          if (minLength <= 0) minLength = MaxRepresentableDigitCount(value.BitWidth, rdx, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
+          if (minLength <= 0) minLength = MaxDigitCountForBitLength(value.BitWidth, rdx, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
 
           alphabet ??= System.Text.Encoding.Base62;
 

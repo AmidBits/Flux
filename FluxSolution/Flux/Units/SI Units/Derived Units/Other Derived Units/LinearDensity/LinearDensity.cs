@@ -82,6 +82,29 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, LinearDensityUnit from, LinearDensityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.LinearDensityUnit unit)
+      => unit switch
+      {
+        Units.LinearDensityUnit.KilogramPerMeter => 1,
+
+        Units.LinearDensityUnit.GramPerMeter => 1000,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.LinearDensityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.LinearDensityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.LinearDensityUnit.KilogramPerMeter => "kg/m",
+
+        Units.LinearDensityUnit.GramPerMeter => "g/m",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(LinearDensityUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(LinearDensityUnit unit = LinearDensityUnit.KilogramPerMeter, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

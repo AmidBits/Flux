@@ -5,8 +5,35 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Time"/></para>
   /// </summary>
   public readonly record struct Time
-    : System.IComparable, System.IComparable<Time>, System.IEquatable<Time>, System.IFormattable, ISiUnitValueQuantifiable<double, TimeUnit>, IUnitValueConvertible<double, TimeUnit>
+    : System.IComparable, System.IComparable<Time>
+    , System.IFormattable
+    , ISiUnitValueQuantifiable<double, TimeUnit>
+    , IUnitValueConvertible<double, TimeUnit>
   {
+    private static readonly System.Collections.Frozen.FrozenDictionary<TimeUnit, double> Factors
+      = new Dictionary<TimeUnit, double>
+      {
+        [TimeUnit.Second] = 1,
+        [TimeUnit.Tick] = 0.0000001,
+        [TimeUnit.Minute] = 60,
+        [TimeUnit.Hour] = 3600,
+        [TimeUnit.Day] = 86400,
+        [TimeUnit.Week] = 604800,
+      }
+      .ToFrozenDictionary();
+
+    public static readonly System.Collections.Frozen.FrozenDictionary<TimeUnit, string[]> Symbols
+      = new Dictionary<TimeUnit, string[]>
+      {
+        [TimeUnit.Second] = ["s"],
+        [TimeUnit.Tick] = ["ticks"],
+        [TimeUnit.Minute] = ["min"],
+        [TimeUnit.Hour] = ["h"],
+        [TimeUnit.Day] = ["d"],
+        [TimeUnit.Week] = ["wk"],
+      }
+      .ToFrozenDictionary();
+
     ///// <summary>Amount of time in one picosecond.</summary>
     //public static readonly Time Picosecond = new(MetricPrefix.Pico, 1);
     ///// <summary>Amount of time in one nanosecond.</summary>
@@ -32,7 +59,7 @@ namespace Flux.Units
     /// <param name="value"></param>
     /// <param name="unit"></param>
     /// <exception cref="System.ArgumentOutOfRangeException"></exception>
-    public Time(double value, TimeUnit unit = TimeUnit.Second) => m_second = ConvertFromUnit(unit, value);
+    public Time(double value, TimeUnit unit = TimeUnit.Second) => m_second = ConvertUnit(value, unit, TimeUnit.Second);
 
     /// <summary>
     /// <para>Creates a new instance from the specified <see cref="MetricPrefix"/> (metric multiple) of <see cref="TimeUnit.Second"/>, e.g. <see cref="MetricPrefix.Milli"/> for milliseconds.</para>
@@ -175,65 +202,22 @@ namespace Flux.Units
     public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_second, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
-      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + TimeUnit.Second.GetUnitSymbol();
+      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(TimeUnit.Second);
 
     #endregion // ISiUnitValueQuantifiable<>
 
     #region IUnitValueQuantifiable<>
 
-    public static double ConvertFromUnit(TimeUnit unit, double value)
-      => unit switch
-      {
-        TimeUnit.Second => value,
-        TimeUnit.BeatPerMinute => 60 / value,
-
-        _ => unit.GetUnitFactor() * value,
-      };
-
-    public static double ConvertToUnit(TimeUnit unit, double value)
-      => unit switch
-      {
-        TimeUnit.Second => value,
-        TimeUnit.BeatPerMinute => 60 / value,
-
-        _ => value / unit.GetUnitFactor(),
-      };
-
-    public static double ConvertUnit(double value, TimeUnit from, TimeUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
-
-    public static double GetUnitFactor(Units.TimeUnit unit)
-      => unit switch
-      {
-        Units.TimeUnit.Second => 1,
-
-        Units.TimeUnit.Tick => 0.0000001,
-        Units.TimeUnit.Minute => 60,
-        Units.TimeUnit.Hour => 3600,
-        Units.TimeUnit.Day => 86400,
-        Units.TimeUnit.Week => 604800,
-
-        _ => double.NaN
-      };
+    public static double ConvertUnit(double value, TimeUnit from, TimeUnit to) => from == to ? value : value * Factors[from] / Factors[to];
 
     public static string GetUnitName(Units.TimeUnit unit, bool preferPlural)
       => unit.ToString().ToPluralUnitName(preferPlural);
 
     public static string GetUnitSymbol(Units.TimeUnit unit, bool preferUnicode = false)
-      => unit switch
-      {
-        Units.TimeUnit.Second => "s",
+      => Symbols.TryGetValue(unit, out var symbols) ? (preferUnicode ? symbols.Last() : symbols.First()) : string.Empty;
 
-        Units.TimeUnit.Tick => "ticks",
-        Units.TimeUnit.Minute => "min",
-        Units.TimeUnit.Hour => "h",
-        Units.TimeUnit.Day => "d",
-        Units.TimeUnit.Week => "wk",
-        Units.TimeUnit.BeatPerMinute => "bpm",
-
-        _ => string.Empty
-      };
-
-    public double GetUnitValue(TimeUnit unit) => ConvertToUnit(unit, m_second);
+    public double GetUnitValue(TimeUnit unit)
+      => ConvertUnit(m_second, TimeUnit.Second, unit);
 
     public string ToUnitString(TimeUnit unit = TimeUnit.Second, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
     {
@@ -241,7 +225,7 @@ namespace Flux.Units
 
       return value.ToString(format, formatProvider)
         + spacing.ToSpacingString()
-        + (fullName ? unit.GetUnitName(Number.IsConsideredPlural(value)) : unit.GetUnitSymbol(false));
+        + (fullName ? GetUnitName(unit, Number.IsConsideredPlural(value)) : GetUnitSymbol(unit, false));
     }
 
     #endregion // IUnitValueQuantifiable<>

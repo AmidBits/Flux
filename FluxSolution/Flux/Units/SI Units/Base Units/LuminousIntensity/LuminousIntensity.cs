@@ -5,11 +5,27 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Luminous_intensity"/></para>
   /// </summary>
   public readonly record struct LuminousIntensity
-    : System.IComparable, System.IComparable<LuminousIntensity>, System.IEquatable<LuminousIntensity>, System.IFormattable, ISiUnitValueQuantifiable<double, LuminousIntensityUnit>, IUnitValueConvertible<double, LuminousIntensityUnit>
+    : System.IComparable, System.IComparable<LuminousIntensity>
+    , System.IFormattable
+    , ISiUnitValueQuantifiable<double, LuminousIntensityUnit>
   {
+    private static readonly System.Collections.Frozen.FrozenDictionary<LuminousIntensityUnit, double> Factors
+      = new Dictionary<LuminousIntensityUnit, double>
+      {
+        [LuminousIntensityUnit.Candela] = 1,
+      }
+      .ToFrozenDictionary();
+
+    public static readonly System.Collections.Frozen.FrozenDictionary<LuminousIntensityUnit, string[]> Symbols
+      = new Dictionary<LuminousIntensityUnit, string[]>
+      {
+        [LuminousIntensityUnit.Candela] = ["cd", "\u33C5"],
+      }
+      .ToFrozenDictionary();
+
     private readonly double m_candela;
 
-    public LuminousIntensity(double value, LuminousIntensityUnit unit = LuminousIntensityUnit.Candela) => m_candela = ConvertFromUnit(unit, value);
+    public LuminousIntensity(double value, LuminousIntensityUnit unit = LuminousIntensityUnit.Candela) => m_candela = value;
 
     /// <summary>
     /// <para>Creates a new instance from the specified <see cref="MetricPrefix"/> (metric multiple) of <see cref="AmountOfSubstanceUnit.Mole"/>, e.g. <see cref="MetricPrefix.Mega"/> for megacandelas.</para>
@@ -54,66 +70,43 @@ namespace Flux.Units
     public int CompareTo(LuminousIntensity other) => m_candela.CompareTo(other.m_candela);
 
     // IFormattable
-    public string ToString(string? format, System.IFormatProvider? formatProvider) => ToSiUnitString(MetricPrefix.Unprefixed);
+    public string ToString(string? format, System.IFormatProvider? formatProvider)
+    {
+      var symbol = Symbols.FindAnyInSymbols(format);
+
+      var unit = symbol.Index >= 0 ? Symbols.Keys[symbol.Index] : LuminousIntensityUnit.Candela;
+
+      var preferUnicode = format?.Contains("U+", StringComparison.InvariantCultureIgnoreCase) ?? false;
+
+      return $"{m_candela} {GetUnitSymbol(unit, preferUnicode)}";
+    }
 
     #region ISiUnitValueQuantifiable<>
 
     public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_candela, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
-      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + LuminousIntensityUnit.Candela.GetUnitSymbol();
+      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(LuminousIntensityUnit.Candela);
 
     #endregion // ISiUnitValueQuantifiable<>
 
     #region IUnitValueQuantifiable<>
 
-    public static double ConvertFromUnit(LuminousIntensityUnit unit, double value)
-      => unit switch
-      {
-        LuminousIntensityUnit.Candela => value,
+    public static string GetUnitName(LuminousIntensityUnit unit, bool preferPlural)
+    {
+      var sb = new System.Text.StringBuilder(unit.ToString());
+      if (preferPlural)
+        sb.Append('s');
+      return sb.ToString();
+    }
 
-        _ => unit.GetUnitFactor() * value,
-      };
+    public static string GetUnitSymbol(LuminousIntensityUnit unit, bool preferUnicode = false)
+      => Symbols.TryGetValue(unit, out var symbols) ? (preferUnicode ? symbols.Last() : symbols.First()) : string.Empty;
 
-    public static double ConvertToUnit(LuminousIntensityUnit unit, double value)
-      => unit switch
-      {
-        LuminousIntensityUnit.Candela => value,
-
-        _ => value / unit.GetUnitFactor(),
-      };
-
-    public static double ConvertUnit(double value, LuminousIntensityUnit from, LuminousIntensityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
-
-    public static double GetUnitFactor(Units.LuminousIntensityUnit unit)
-      => unit switch
-      {
-        Units.LuminousIntensityUnit.Candela => 1,
-
-        _ => double.NaN
-      };
-
-    public static string GetUnitName(Units.LuminousIntensityUnit unit, bool preferPlural)
-      => unit.ToString().ToPluralUnitName(preferPlural);
-
-    public static string GetUnitSymbol(Units.LuminousIntensityUnit unit, bool preferUnicode = false)
-      => unit switch
-      {
-        Units.LuminousIntensityUnit.Candela => preferUnicode ? "\u33C5" : "cd",
-
-        _ => string.Empty,
-      };
-
-    public double GetUnitValue(LuminousIntensityUnit unit) => ConvertToUnit(unit, m_candela);
+    public double GetUnitValue(LuminousIntensityUnit unit) => m_candela * Factors[unit];
 
     public string ToUnitString(LuminousIntensityUnit unit = LuminousIntensityUnit.Candela, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
-    {
-      var value = GetUnitValue(unit);
-
-      return value.ToString(format, formatProvider)
-        + spacing.ToSpacingString()
-        + (fullName ? unit.GetUnitName(Number.IsConsideredPlural(value)) : unit.GetUnitSymbol(false));
-    }
+      => $"{m_candela} {GetUnitSymbol(unit, false)}";
 
     #endregion // IUnitValueQuantifiable<>
 

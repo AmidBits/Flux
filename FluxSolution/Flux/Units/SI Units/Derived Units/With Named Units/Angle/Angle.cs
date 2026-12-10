@@ -5,9 +5,41 @@
   /// <para><see href="https://en.wikipedia.org/wiki/Angle"/></para>
   /// </summary>
   public readonly partial record struct Angle
-    : System.IComparable, System.IComparable<Angle>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, AngleUnit>, IUnitValueConvertible<double, AngleUnit>
+    : System.IComparable, System.IComparable<Angle>
+    , System.IFormattable
+    , ISiUnitValueQuantifiable<double, AngleUnit>
+    , IUnitValueConvertible<double, AngleUnit>
   {
+    private static readonly System.Collections.Frozen.FrozenDictionary<AngleUnit, double> Factors
+      = new Dictionary<AngleUnit, double>
+      {
+        [AngleUnit.Radian] = 1,
+        [AngleUnit.Arcminute] = double.Tau / (360.0 * 60.0),
+        [AngleUnit.Arcsecond] = double.Tau / (360.0 * 60.0 * 60.0),
+        [AngleUnit.Degree] = double.Tau / 360.0,
+        [AngleUnit.Gradian] = double.Tau / 400.0,
+        [AngleUnit.Milliradian] = 0.001,
+        [AngleUnit.Turn] = double.Tau,
+        [AngleUnit.NatoMil] = double.Tau / 6400.0,
+        [AngleUnit.WarsawPactMil] = double.Tau / 6000.0,
+      }
+      .ToFrozenDictionary();
+
+    public static readonly System.Collections.Frozen.FrozenDictionary<AngleUnit, string[]> Symbols
+      = new Dictionary<AngleUnit, string[]>
+      {
+        [AngleUnit.Radian] = ["rad", "\u33AD"],
+        [AngleUnit.Arcminute] = ["\u0027", "\u2032"],
+        [AngleUnit.Arcsecond] = ["\u0022", "\u2033"],
+        [AngleUnit.Degree] = ["deg", "\u00B0"],
+        [AngleUnit.Gradian] = ["gon", "\u1D4D"],
+        [AngleUnit.Milliradian] = ["mrad"],
+        [AngleUnit.Turn] = ["turn"],
+        [AngleUnit.NatoMil] = ["nmil"], // This is sometimes also refered to as a 'mil', "mils (NATO)".
+        [AngleUnit.WarsawPactMil] = ["wpmil"], // This is sometimes also refered to as a 'mil', "mils (Warsaw Pact)".
+      }
+      .ToFrozenDictionary();
+
     public const double RadiansOneTurn = double.Tau;
     public const double RadiansHalfTurn = double.Pi;
     public const double RadiansQuarterTurn = double.Pi / 2;
@@ -23,7 +55,7 @@
     /// <summary>Angle in radians.</summary>
     private readonly double m_radian;
 
-    public Angle(double value, AngleUnit unit = AngleUnit.Radian) => m_radian = ConvertFromUnit(unit, value);
+    public Angle(double value, AngleUnit unit = AngleUnit.Radian) => m_radian = ConvertUnit(value, unit, AngleUnit.Radian);
 
     public Angle(MetricPrefix prefix, double radian) => m_radian = prefix.ConvertPrefix(radian, MetricPrefix.Unprefixed);
 
@@ -622,76 +654,29 @@
     public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_radian, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
-      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + AngleUnit.Radian.GetUnitSymbol();
+      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(AngleUnit.Radian);
 
     #endregion // ISiUnitValueQuantifiable<>
 
     #region IUnitValueQuantifiable<>
 
-    public static double ConvertFromUnit(AngleUnit unit, double value)
-      => unit switch
-      {
-        AngleUnit.Radian => value,
+    public static double ConvertUnit(double value, AngleUnit from, AngleUnit to) => from == to ? value : value * Factors[from] / Factors[to];
 
-        AngleUnit.Degree => double.DegreesToRadians(value),
-        AngleUnit.Gradian => value * double.Pi / 200,
-        AngleUnit.NatoMil => value * double.Pi / 3200,
-        AngleUnit.WarsawPactMil => value * double.Pi / 3000,
-
-        _ => unit.GetUnitFactor() * value,
-      };
-
-    public static double ConvertToUnit(AngleUnit unit, double value)
-      => unit switch
-      {
-        AngleUnit.Radian => value,
-
-        AngleUnit.Degree => double.RadiansToDegrees(value),
-        AngleUnit.Gradian => value * 200 / double.Pi,
-        AngleUnit.NatoMil => value * 3200 / double.Pi,
-        AngleUnit.WarsawPactMil => value * 3000 / double.Pi,
-
-        _ => value / unit.GetUnitFactor(),
-      };
-
-    public static double ConvertUnit(double value, AngleUnit from, AngleUnit to)
-      => ConvertToUnit(to, ConvertFromUnit(from, value));
-
-    public static double GetUnitFactor(Units.AngleUnit unit)
-      => unit switch
-      {
-        Units.AngleUnit.Radian => 1,
-
-        Units.AngleUnit.Arcminute => 1 / 3437.7467707849396,
-        Units.AngleUnit.Arcsecond => 1 / 206264.80624709636,
-        Units.AngleUnit.Milliradian => 0.001,
-        Units.AngleUnit.Turn => double.Tau,
-
-        _ => double.NaN
-      };
-
-    public static string GetUnitName(Units.AngleUnit unit, bool preferPlural)
+    public static string GetUnitName(AngleUnit unit, bool preferPlural)
       => unit.ToString().ToPluralUnitName(preferPlural);
 
-    public static string GetUnitSymbol(Units.AngleUnit unit, bool preferUnicode = false)
-      => unit switch
-      {
-        Units.AngleUnit.Radian => preferUnicode ? "\u33AD" : "rad",
-
-        Units.AngleUnit.Arcminute => preferUnicode ? "\u2032" : "\u0027",
-        Units.AngleUnit.Arcsecond => preferUnicode ? "\u2033" : "\u0022",
-        Units.AngleUnit.Degree => preferUnicode ? "\u00B0" : "deg",
-        Units.AngleUnit.Gradian => preferUnicode ? "\u1D4D" : "gon",
-        Units.AngleUnit.NatoMil => $"mils (NATO)",
-        Units.AngleUnit.Milliradian => "mrad",
-        Units.AngleUnit.Turn => "turn",
-        Units.AngleUnit.WarsawPactMil => $"mils (Warsaw Pact)",
-
-        _ => string.Empty
-      };
+    public static string GetUnitSymbol(AngleUnit unit, bool preferUnicode = false)
+      => Symbols.TryGetValue(unit, out var symbols) ? (preferUnicode ? symbols.Last() : symbols.First()) : string.Empty;
 
     public double GetUnitValue(AngleUnit unit)
-      => ConvertToUnit(unit, m_radian);
+      => ConvertUnit(m_radian, AngleUnit.Radian, unit);
+
+    public static bool HasUnitSpacing(AngleUnit unit, bool preferUnicode)
+      => !((unit == Units.AngleUnit.Degree && preferUnicode)
+      || (unit == Units.AngleUnit.Gradian && preferUnicode)
+      || (unit == Units.AngleUnit.Radian && preferUnicode)
+      || unit == Units.AngleUnit.Arcminute
+      || unit == Units.AngleUnit.Arcsecond);
 
     public string ToUnitString(AngleUnit unit = AngleUnit.Radian, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
     {
@@ -699,8 +684,8 @@
 
       return value.ToString(format, formatProvider)
           + (fullName
-          ? spacing.ToSpacingString() + unit.GetUnitName(Number.IsConsideredPlural(value))
-          : (unit.HasUnitSpacing(true) ? spacing : UnicodeSpacing.None).ToSpacingString() + unit.GetUnitSymbol(true)
+          ? spacing.ToSpacingString() + GetUnitName(unit, Number.IsConsideredPlural(value))
+          : (HasUnitSpacing(unit, true) ? spacing : UnicodeSpacing.None).ToSpacingString() + GetUnitSymbol(unit, true)
           );
     }
 

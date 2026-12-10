@@ -5,9 +5,25 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Amount_of_substance"/></para>
   /// </summary>
   public readonly record struct AmountOfSubstance
-    : System.IComparable, System.IComparable<AmountOfSubstance>, System.IEquatable<AmountOfSubstance>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, AmountOfSubstanceUnit>, IUnitValueConvertible<double, AmountOfSubstanceUnit>
+    : System.IComparable, System.IComparable<AmountOfSubstance>
+    , System.IEquatable<AmountOfSubstance>
+    , System.IFormattable
+    , ISiUnitValueQuantifiable<double, AmountOfSubstanceUnit>
   {
+    private static readonly System.Collections.Frozen.FrozenDictionary<AmountOfSubstanceUnit, double> Factors
+      = new Dictionary<AmountOfSubstanceUnit, double>
+      {
+        [AmountOfSubstanceUnit.Mole] = 1,
+      }
+      .ToFrozenDictionary();
+
+    public static readonly System.Collections.Frozen.FrozenDictionary<AmountOfSubstanceUnit, string[]> Symbols
+      = new Dictionary<AmountOfSubstanceUnit, string[]>
+      {
+        [AmountOfSubstanceUnit.Mole] = ["mol"],
+      }
+      .ToFrozenDictionary();
+
     /// <summary>
     /// <para>The exact number of elementary entities in one mole.</para>
     /// <para>The Avogadro number, sometimes denoted N0, is the numeric value of the Avogadro constant (i.e., without a unit), namely the dimensionless number 6.02214076e23; the value chosen based on the number of atoms in 12 grams of carbon-12 in alignment with the historical definition of a mole.</para>
@@ -18,11 +34,7 @@ namespace Flux.Units
     private readonly double m_mole;
 
     public AmountOfSubstance(double value, AmountOfSubstanceUnit unit = AmountOfSubstanceUnit.Mole)
-      => m_mole = unit switch
-      {
-        AmountOfSubstanceUnit.Mole => value,
-        _ => throw new System.ArgumentOutOfRangeException(nameof(unit)),
-      };
+      => m_mole = value;
 
     /// <summary>
     /// <para>Creates a new instance from the specified <see cref="MetricPrefix"/> (metric multiple) of <see cref="AmountOfSubstanceUnit.Mole"/>, e.g. <see cref="MetricPrefix.Yocto"/> for yoctomoles.</para>
@@ -76,54 +88,20 @@ namespace Flux.Units
     public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_mole, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
-      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + AmountOfSubstanceUnit.Mole.GetUnitSymbol();
+      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(AmountOfSubstanceUnit.Mole);
 
     #endregion // ISiUnitValueQuantifiable<>
 
     #region IUnitValueQuantifiable<>
 
-    public static double ConvertFromUnit(AmountOfSubstanceUnit unit, double value)
-      => unit switch
-      {
-        AmountOfSubstanceUnit.Mole => value,
-
-        _ => unit.GetUnitFactor() * value,
-      };
-
-    public static double ConvertToUnit(AmountOfSubstanceUnit unit, double value)
-      => unit switch
-      {
-        AmountOfSubstanceUnit.Mole => value,
-
-        _ => value / unit.GetUnitFactor(),
-      };
-
-    public static double ConvertUnit(double value, AmountOfSubstanceUnit from, AmountOfSubstanceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
-    public static double GetUnitFactor(Units.AmountOfSubstanceUnit unit)
-      => unit switch
-      {
-        Units.AmountOfSubstanceUnit.Mole => 1,
-
-        _ => double.NaN
-      };
-
     public static string GetUnitName(Units.AmountOfSubstanceUnit unit, bool preferPlural)
       => unit.ToString().ToPluralUnitName(preferPlural);
 
     public static string GetUnitSymbol(Units.AmountOfSubstanceUnit unit, bool preferUnicode = false)
-      => unit switch
-      {
-        Units.AmountOfSubstanceUnit.Mole => preferUnicode ? "\u33D6" : "mol",
-
-        _ => string.Empty,
-      };
+      => Symbols.TryGetValue(unit, out var symbols) ? (preferUnicode ? symbols.Last() : symbols.First()) : string.Empty;
 
     public double GetUnitValue(AmountOfSubstanceUnit unit)
-      => unit switch
-      {
-        AmountOfSubstanceUnit.Mole => m_mole,
-        _ => throw new System.ArgumentOutOfRangeException(nameof(unit)),
-      };
+      => m_mole;
 
     public string ToUnitString(AmountOfSubstanceUnit unit = AmountOfSubstanceUnit.Mole, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
     {
@@ -131,7 +109,7 @@ namespace Flux.Units
 
       return value.ToString(format, formatProvider)
         + spacing.ToSpacingString()
-        + (fullName ? unit.GetUnitName(Number.IsConsideredPlural(value)) : unit.GetUnitSymbol(false));
+        + (fullName ? GetUnitName(unit, Number.IsConsideredPlural(value)) : GetUnitSymbol(unit, false));
     }
 
     #endregion // IUnitValueQuantifiable<>

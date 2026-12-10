@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   public readonly record struct DynamicViscosity
     : System.IComparable, System.IComparable<DynamicViscosity>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, DynamicViscosityUnit>, IUnitValueConvertible<double, DynamicViscosityUnit>
+    , ISiUnitValueQuantifiable<double, DynamicViscosityUnit>
   {
     private readonly double m_value;
 
@@ -80,6 +80,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, DynamicViscosityUnit from, DynamicViscosityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.DynamicViscosityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.DynamicViscosityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.DynamicViscosityUnit.PascalSecond => preferUnicode ? "Pa\u22C5s" : "Pa·s",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(DynamicViscosityUnit unit) => ConvertToUnit(unit, m_value);
 

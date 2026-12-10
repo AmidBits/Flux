@@ -7,7 +7,7 @@ namespace Flux.Units
   /// <remarks>Dimensional relationship: <see cref="LinearDensity"/>, <see cref="AreaDensity"/> and <see cref="Molarity"/>.</remarks>
   public readonly record struct Molarity
     : System.IComparable, System.IComparable<Molarity>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, MolarityUnit>, IUnitValueConvertible<double, MolarityUnit>
+    , ISiUnitValueQuantifiable<double, MolarityUnit>
   {
     private readonly double m_value;
 
@@ -79,6 +79,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, MolarityUnit from, MolarityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.MolarityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.MolarityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.MolarityUnit.MolesPerCubicMeter => "mol/m³",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(MolarityUnit unit) => ConvertToUnit(unit, m_value);
 

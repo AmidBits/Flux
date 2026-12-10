@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   public readonly record struct Irradiance
     : System.IComparable, System.IComparable<Irradiance>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, IrradianceUnit>, IUnitValueConvertible<double, IrradianceUnit>
+    , ISiUnitValueQuantifiable<double, IrradianceUnit>
   {
     private readonly double m_value;
 
@@ -80,6 +80,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, IrradianceUnit from, IrradianceUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.IrradianceUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.IrradianceUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.IrradianceUnit.WattPerSquareMeter => "W/m²",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(IrradianceUnit unit) => ConvertToUnit(unit, m_value);
 

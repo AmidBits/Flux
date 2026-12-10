@@ -30,7 +30,7 @@ namespace Flux.PlanetaryScience
     { }
 
     public TwoLineElementSet2(double inclinationValue, Units.AngleUnit inclinationUnit, double rightAscensionOfAscendingNodeValue, Units.AngleUnit rightAscensionOfAscendingNodeUnit, double eccentricity, double argumentOfPerigeeValue, Units.AngleUnit argumentOfPerigeeUnit, double meanAnomalyValue, Units.AngleUnit meanAnomalyUnit, double meanMotion, double revolutionNumberAtEpoch)
-      : this(Units.Angle.ConvertFromUnit(inclinationUnit, inclinationValue), Units.Angle.ConvertFromUnit(rightAscensionOfAscendingNodeUnit, rightAscensionOfAscendingNodeValue), eccentricity, Units.Angle.ConvertFromUnit(argumentOfPerigeeUnit, argumentOfPerigeeValue), Units.Angle.ConvertFromUnit(meanAnomalyUnit, meanAnomalyValue), meanMotion, revolutionNumberAtEpoch)
+      : this(Units.Angle.ConvertUnit(inclinationValue, inclinationUnit, Units.AngleUnit.Radian), Units.Angle.ConvertUnit(rightAscensionOfAscendingNodeValue, rightAscensionOfAscendingNodeUnit, Units.AngleUnit.Radian), eccentricity, Units.Angle.ConvertUnit(argumentOfPerigeeValue, argumentOfPerigeeUnit, Units.AngleUnit.Radian), Units.Angle.ConvertUnit(meanAnomalyValue, meanAnomalyUnit, Units.AngleUnit.Radian), meanMotion, revolutionNumberAtEpoch)
     { }
 
     /// <summary>The angle between the equator and the orbit plane. The value provided is the TEME mean inclination. Degrees, in the range [0, 180] degrees, i.e. [0, PI] radians.</summary>

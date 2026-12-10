@@ -23,8 +23,8 @@ namespace Flux.CoordinateSystems
     /// <summary>Return the <see cref="PolarCoordinate"/> from the specified components.</summary>
     public PolarCoordinate(double radiusValue, Units.LengthUnit radiusUnit, double azimuthValue, Units.AngleUnit azimuthUnit)
     {
-      m_radius = Units.Length.ConvertFromUnit(radiusUnit, radiusValue);
-      m_azimuth = Units.Angle.ConvertFromUnit(azimuthUnit, azimuthValue);
+      m_radius = Units.Length.ConvertUnit(radiusValue, radiusUnit, Units.LengthUnit.Meter);
+      m_azimuth = Units.Angle.ConvertUnit(azimuthValue, azimuthUnit, Units.AngleUnit.Radian);
     }
 
     public PolarCoordinate(double radiusMeter, double azimuthRadian)
@@ -79,7 +79,7 @@ namespace Flux.CoordinateSystems
     /// <summary>Creates a new <see cref="CylindricalCoordinate"/> from the <see cref="PolarCoordinate"/> by adding the third component <paramref name="heightValue"/>.</summary>
     /// <remarks>All angles in radians.</remarks>
     public CylindricalCoordinate ToCylindricalCoordinate(double heightValue, Units.LengthUnit heightUnit)
-      => ToCylindricalCoordinate(Units.Length.ConvertFromUnit(heightUnit, heightValue));
+      => ToCylindricalCoordinate(Units.Length.ConvertUnit(heightValue, heightUnit, Units.LengthUnit.Meter));
 
     /// <summary>Creates a new <see cref="CylindricalCoordinate"/> from the <see cref="PolarCoordinate"/> by adding the third component <paramref name="heightValue"/>.</summary>
     /// <remarks>All angles in radians.</remarks>

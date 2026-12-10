@@ -151,20 +151,20 @@
     }
 
     public bool IsProperSubsetOf(System.Collections.Generic.IEnumerable<TValue> other)
-      => this.ScanSetCounts(other, false) is var (unfoundCount, uniqueCount) && unfoundCount > 0 && uniqueCount == Count;
+      => this.SetScanCounts(other, false) is var (unfoundCount, uniqueCount) && unfoundCount > 0 && uniqueCount == Count;
 
     public bool IsProperSupersetOf(System.Collections.Generic.IEnumerable<TValue> other)
-      => this.ScanSetCounts(other, true) is var (unfoundCount, uniqueCount) && unfoundCount == 0 && uniqueCount < Count;
+      => this.SetScanCounts(other, true) is var (unfoundCount, uniqueCount) && unfoundCount == 0 && uniqueCount < Count;
 
     public bool IsSubsetOf(System.Collections.Generic.IEnumerable<TValue> other)
-      => this.ScanSetCounts(other, false) is var (unfoundCount, uniqueCount) && unfoundCount >= 0 && uniqueCount == Count;
+      => this.SetScanCounts(other, false) is var (unfoundCount, uniqueCount) && unfoundCount >= 0 && uniqueCount == Count;
 
     public bool IsSupersetOf(System.Collections.Generic.IEnumerable<TValue> other) => this.ToHashSet().All(e => other.Contains(e));
 
     public bool Overlaps(System.Collections.Generic.IEnumerable<TValue> other) => this.ToHashSet().Any(e => other.Contains(e));
 
     public bool SetEquals(System.Collections.Generic.IEnumerable<TValue> other)
-      => this.ScanSetCounts(other, true) is var (unfoundCount, uniqueCount) && unfoundCount == 0 && uniqueCount == Count;
+      => this.SetScanCounts(other, true) is var (unfoundCount, uniqueCount) && unfoundCount == 0 && uniqueCount == Count;
 
     public void SymmetricExceptWith(System.Collections.Generic.IEnumerable<TValue> other)
     {

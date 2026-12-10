@@ -1,5 +1,4 @@
-﻿
-namespace Flux
+﻿namespace Flux
 {
   public static partial class ReadOnlySpanExtensions
   {
@@ -67,11 +66,11 @@ namespace Flux
 
     #endregion
 
-    #region GetAlternatingElement state variable
+    //#region GetAlternatingElement state variable
 
-    private static int m_alternatingIndex = 0; // This is a field used for the method below.
+    //private static int m_alternatingIndex = 0; // This is a field used for the method below.
 
-    #endregion
+    //#endregion
 
     extension<T>(System.ReadOnlySpan<T> source)
     {
@@ -191,7 +190,7 @@ namespace Flux
 
       #endregion
 
-      #region CommonPrefixLength
+      #region CommonPrefix functions
 
       /// <summary>
       /// <para>Finds the length of any common prefix shared between <paramref name="source"/> and the <paramref name="predicate"/> satisfied.</para>
@@ -252,10 +251,6 @@ namespace Flux
       /// <returns></returns>
       public int CommonPrefixLength(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null) => CommonPrefixLength(source, target, target.Length, equalityComparer);
 
-      #endregion
-
-      #region CommonPrefixLengthAny
-
       /// <summary>
       /// <para>Finds the length of any common prefix shared between <paramref name="source"/> and a <paramref name="value"/>. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
       /// </summary>
@@ -271,10 +266,6 @@ namespace Flux
         return CommonPrefixLength(source, (e, i) => any.Contains(e, equalityComparer), maxTestLength);
       }
 
-      #endregion
-
-      #region IsCommonPrefix
-
       /// <summary>
       /// <para>Indicates whether the <paramref name="source"/> starts with <paramref name="length"/> elements that satisfies the <paramref name="predicate"/>.</para>
       /// </summary>
@@ -284,28 +275,23 @@ namespace Flux
       public bool IsCommonPrefix(System.Func<T, bool> predicate, int length)
         => CommonPrefixLength(source, predicate, length) == length;
 
-      /// <summary>
-      /// <para>Indicates whether the <paramref name="source"/> starts with <paramref name="length"/> elements from the <paramref name="target"/> span. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
-      /// </summary>
-      /// <param name="target"></param>
-      /// <param name="length"></param>
-      /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      /// <returns></returns>
-      public bool IsCommonPrefix(System.ReadOnlySpan<T> target, int length, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
-        => CommonPrefixLength(source, target, length, equalityComparer) == length;
+      ///// <summary>
+      ///// <para>Indicates whether the <paramref name="source"/> starts with <paramref name="length"/> elements from the <paramref name="target"/> span. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
+      ///// </summary>
+      ///// <param name="target"></param>
+      ///// <param name="length"></param>
+      ///// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
+      ///// <returns></returns>
+      //public bool IsCommonPrefix(System.ReadOnlySpan<T> target, int length, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
+      //  => CommonPrefixLength(source, target, length, equalityComparer) == length;
 
-      /// <summary>
-      /// <para>Indicates whether the <paramref name="source"/> starts with the <paramref name="target"/> span. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
-      /// </summary>
-      /// <param name="target"></param>
-      /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      /// <returns></returns>
-      public bool IsCommonPrefix(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
-        => IsCommonPrefix(source, target, target.Length, equalityComparer);
-
-      #endregion
-
-      #region IsCommonPrefixAny
+      ///// <summary>
+      ///// <para>Indicates whether the <paramref name="source"/> starts with the <paramref name="target"/> span. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
+      ///// </summary>
+      ///// <param name="target"></param>
+      ///// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
+      ///// <returns></returns>
+      //public bool IsCommonPrefix(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null) => IsCommonPrefix(source, target, target.Length, equalityComparer);
 
       /// <summary>
       /// <para>Indicates whether the <paramref name="source"/> starts with <paramref name="length"/> occurences of the <paramref name="value"/> elements. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
@@ -316,10 +302,6 @@ namespace Flux
       /// <returns></returns>
       public bool IsCommonPrefixAny(System.Collections.Generic.IEnumerable<T> any, int length, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
         => CommonPrefixLengthAny(source, any, length, equalityComparer) == length;
-
-      #endregion
-
-      #region TrimCommonPrefix
 
       /// <summary>
       /// <para>Slice the <paramref name="source"/> with <paramref name="maxTrimLength"/> of matching prefix elements satisfying the <paramref name="predicate"/> removed.</para>
@@ -340,10 +322,6 @@ namespace Flux
       public System.ReadOnlySpan<T> TrimCommonPrefix(System.ReadOnlySpan<T> target, int maxTrimLength = int.MaxValue, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
         => source[CommonPrefixLength(source, target, maxTrimLength, equalityComparer)..];
 
-      #endregion
-
-      #region TrimCommonPrefixAny
-
       /// <summary>
       /// <para>Slice the <paramref name="source"/> with <paramref name="maxTrimLength"/> of prefix elements matching <paramref name="value"/> removed.</para>
       /// </summary>
@@ -356,7 +334,7 @@ namespace Flux
 
       #endregion
 
-      #region CommonSuffixLength
+      #region CommonSuffix functions
 
       /// <summary>
       /// <para>Finds the length of any common suffix shared between <paramref name="source"/> and the <paramref name="predicate"/>.</para>
@@ -424,10 +402,6 @@ namespace Flux
       /// <returns></returns>
       public int CommonSuffixLength(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null) => CommonSuffixLength(source, target, target.Length, equalityComparer);
 
-      #endregion
-
-      #region CommonSuffixLengthAny
-
       /// <summary>
       /// <para>Finds the length of any common suffix shared between <paramref name="source"/> and <paramref name="value"/>. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
       /// </summary>
@@ -445,10 +419,6 @@ namespace Flux
         return CommonSuffixLength(source, (e, i) => any.Contains(e, equalityComparer), maxTestLength);
       }
 
-      #endregion
-
-      #region IsCommonSuffix
-
       /// <summary>
       /// <para>Indicates whether a <see cref="System.ReadOnlySpan{T}"/> ends with <paramref name="length"/> elements that satisfy the <paramref name="predicate"/>.</para>
       /// </summary>
@@ -458,28 +428,23 @@ namespace Flux
       public bool IsCommonSuffix(System.Func<T, bool> predicate, int length)
         => CommonSuffixLength(source, predicate, length) == length;
 
-      /// <summary>
-      /// <para>Indicates whether a <see cref="System.ReadOnlySpan{T}"/> ends with at least <paramref name="length"/> elements from the <paramref name="target"/>. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
-      /// </summary>
-      /// <param name="target"></param>
-      /// <param name="length"></param>
-      /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      /// <returns></returns>
-      public bool IsCommonSuffix(System.ReadOnlySpan<T> target, int length, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
-        => CommonSuffixLength(source, target, length, equalityComparer) == length;
+      ///// <summary>
+      ///// <para>Indicates whether a <see cref="System.ReadOnlySpan{T}"/> ends with at least <paramref name="length"/> elements from the <paramref name="target"/>. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
+      ///// </summary>
+      ///// <param name="target"></param>
+      ///// <param name="length"></param>
+      ///// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
+      ///// <returns></returns>
+      //public bool IsCommonSuffix(System.ReadOnlySpan<T> target, int length, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
+      //  => CommonSuffixLength(source, target, length, equalityComparer) == length;
 
-      /// <summary>
-      /// <para>Indicates whether a <see cref="System.ReadOnlySpan{T}"/> ends with the <paramref name="target"/>. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
-      /// </summary>
-      /// <param name="target"></param>
-      /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      /// <returns></returns>
-      public bool IsCommonSuffix(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
-        => IsCommonSuffix(source, target, target.Length, equalityComparer);
-
-      #endregion
-
-      #region IsCommonSuffixAny
+      ///// <summary>
+      ///// <para>Indicates whether a <see cref="System.ReadOnlySpan{T}"/> ends with the <paramref name="target"/>. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
+      ///// </summary>
+      ///// <param name="target"></param>
+      ///// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
+      ///// <returns></returns>
+      //public bool IsCommonSuffix(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null) => IsCommonSuffix(source, target, target.Length, equalityComparer);
 
       /// <summary>
       /// <para>Indicates whether a <see cref="System.ReadOnlySpan{T}"/> ends with at least <paramref name="length"/> occurences of the <paramref name="value"/>. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
@@ -490,10 +455,6 @@ namespace Flux
       /// <returns></returns>
       public bool IsCommonSuffixAny(System.Collections.Generic.IEnumerable<T> any, int length, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
         => CommonSuffixLengthAny(source, any, length, equalityComparer) == length;
-
-      #endregion
-
-      #region TrimCommonSuffix
 
       /// <summary>
       /// <para>Slice a <see cref="System.ReadOnlySpan{T}"/> with <paramref name="maxTrimLength"/> of matching suffix elements satisfying the <paramref name="predicate"/> removed.</para>
@@ -513,10 +474,6 @@ namespace Flux
       /// <returns></returns>
       public System.ReadOnlySpan<T> TrimCommonSuffix(System.ReadOnlySpan<T> value, int maxTrimLength = int.MaxValue, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
         => source[..^CommonSuffixLength(source, value, maxTrimLength, equalityComparer)];
-
-      #endregion
-
-      #region TrimCommonSuffixAny
 
       /// <summary>
       /// <para>Slice a <see cref="System.ReadOnlySpan{T}"/> with <paramref name="maxTrimLength"/> of suffix elements matching <paramref name="value"/> removed.</para>
@@ -688,78 +645,39 @@ namespace Flux
 
       #endregion
 
-      #region GetAlternatingElement
+      //#region GetAlternatingElement
 
-      /// <summary>
-      /// <para></para>
-      /// </summary>
-      /// <param name="customAlternatingIndex"></param>
-      /// <returns></returns>
-      public T GetAlternatingElement(ref int customAlternatingIndex)
-        => source[customAlternatingIndex++ % source.Length];
+      ///// <summary>
+      ///// <para></para>
+      ///// </summary>
+      ///// <param name="customAlternatingIndex"></param>
+      ///// <returns></returns>
+      //public T GetAlternatingElement(ref int customAlternatingIndex)
+      //  => source[customAlternatingIndex++ % source.Length];
 
-      /// <summary>
-      /// <para></para>
-      /// </summary>
-      /// <returns></returns>
-      public T GetAlternatingElement()
-        => GetAlternatingElement(source, ref m_alternatingIndex);
+      ///// <summary>
+      ///// <para></para>
+      ///// </summary>
+      ///// <returns></returns>
+      //public T GetAlternatingElement()
+      //  => GetAlternatingElement(source, ref m_alternatingIndex);
 
-      public bool TryGetAlternatingElement(out T result)
-      {
-        try
-        {
-          result = GetAlternatingElement(source);
-          return true;
-        }
-        catch { }
+      //public bool TryGetAlternatingElement(out T result)
+      //{
+      //  try
+      //  {
+      //    result = GetAlternatingElement(source);
+      //    return true;
+      //  }
+      //  catch { }
 
-        result = default!;
-        return false;
-      }
+      //  result = default!;
+      //  return false;
+      //}
 
-      #endregion
+      //#endregion
 
-      #region ..RandomElement..
-
-      /// <summary>
-      /// <para>Returns approximately the specified percent (<paramref name="probability"/>) of random elements from <paramref name="source"/> up to <paramref name="maxCount"/> elements. Uses the specified <paramref name="rng"/> (shared if null).</para>
-      /// </summary>
-      /// <typeparam name="T"></typeparam>
-      /// <param name="source"></param>
-      /// <param name="probability">Probability as a percent value in the range (0, 1].</param>
-      /// <param name="rng">The random-number-generator to use, or <see cref="System.Random.Shared"/> if null.</param>
-      /// <param name="maxCount"></param>
-      /// <returns></returns>
-      /// <exception cref="System.ArgumentOutOfRangeException"></exception>
-      public System.Collections.Generic.List<T> RandomElements(double probability, System.Random? rng = null, int maxCount = int.MaxValue)
-      {
-        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(probability); // Cannot be zero or negative.
-        System.ArgumentOutOfRangeException.ThrowIfGreaterThan(probability, 1); // Cannot be greater than one.
-
-        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxCount);
-
-        //Units.Probability.AssertMember(probability, IntervalNotation.HalfOpenLeft); // Cannot be zero, but can be one.
-
-        rng ??= System.Random.Shared;
-
-        var count = 0;
-
-        var list = new System.Collections.Generic.List<T>();
-
-        for (var i = 0; i < source.Length; i++)
-        {
-          if (rng.NextDouble() < probability)
-          {
-            list.Add(source[i]);
-
-            if (++count >= maxCount)
-              break;
-          }
-        }
-
-        return list;
-      }
+      #region Random element(s) functions
 
       /// <summary>
       /// <para>Returns a random element from the <paramref name="source"/>. Uses the specified <paramref name="rng"/>, or <see cref="System.Random.Shared"/> if null.</para>
@@ -787,6 +705,65 @@ namespace Flux
 
         result = default!;
         return false;
+      }
+
+      /// <summary>
+      /// <para>Returns approximately the specified percent (<paramref name="probability"/>) of random elements from <paramref name="source"/>. Uses the specified <paramref name="rng"/> (shared if null).</para>
+      /// </summary>
+      /// <typeparam name="T"></typeparam>
+      /// <param name="source"></param>
+      /// <param name="probability">Probability as a percent value in the range (0, 1].</param>
+      /// <param name="rng">The random-number-generator to use, or <see cref="System.Random.Shared"/> if null.</param>
+      /// <param name="maxCount"></param>
+      /// <returns></returns>
+      /// <exception cref="System.ArgumentOutOfRangeException"></exception>
+      public System.Collections.Generic.List<T> RandomElements(double probability, System.Random? rng = null)
+      {
+        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(probability);
+        System.ArgumentOutOfRangeException.ThrowIfGreaterThan(probability, 1);
+
+        rng ??= System.Random.Shared;
+
+        var list = new System.Collections.Generic.List<T>();
+
+        for (var i = 0; i < source.Length; i++)
+          if (rng.NextDouble() < probability)
+            list.Add(source[i]);
+
+        return list;
+      }
+
+      /// <summary>
+      /// <para>Returns <paramref name="count"/> random elements from <paramref name="source"/>. Uses the specified <paramref name="rng"/> (shared if null).</para>
+      /// </summary>
+      /// <typeparam name="T"></typeparam>
+      /// <param name="source"></param>
+      /// <param name="count">The number of random elements to return.</param>
+      /// <param name="rng">The random-number-generator to use, or <see cref="System.Random.Shared"/> if null.</param>
+      /// <param name="maxCount"></param>
+      /// <returns></returns>
+      /// <exception cref="System.ArgumentOutOfRangeException"></exception>
+      public System.Collections.Generic.List<T> RandomElements(int count, System.Random? rng = null)
+      {
+        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
+        System.ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(count, source.Length);
+
+        rng ??= System.Random.Shared;
+
+        var list = new System.Collections.Generic.List<T>();
+
+        for (var i = 0; i < count; i++)
+          list.Add(source[i]);
+
+        for (var i = count; i < source.Length; i++)
+        {
+          var r = rng.Next(i + 1);
+
+          if (r < count)
+            list[r] = source[i];
+        }
+
+        return list;
       }
 
       #endregion
@@ -843,37 +820,37 @@ namespace Flux
       /// <returns></returns>
       public int IndexOf(System.Func<T, bool> predicate) => IndexOf(source, (e, i) => predicate(e));
 
-      /// <summary>
-      /// <para>Reports the first index of the specified <paramref name="value"/> in <paramref name="source"/>, or -1 if not found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
-      /// </summary>
-      /// <param name="value"></param>
-      /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      /// <returns></returns>
-      public int IndexOf(T value, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
-      {
-        equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
+      ///// <summary>
+      ///// <para>Reports the first index of the specified <paramref name="value"/> in <paramref name="source"/>, or -1 if not found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
+      ///// </summary>
+      ///// <param name="value"></param>
+      ///// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
+      ///// <returns></returns>
+      //public int IndexOf(T value, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
+      //{
+      //  equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
 
-        return IndexOf(source, (e, i) => equalityComparer.Equals(e, value));
-      }
+      //  return IndexOf(source, (e, i) => equalityComparer.Equals(e, value));
+      //}
 
-      /// <summary>
-      /// <para>Returns the first index of the specified <paramref name="target"/> in <paramref name="source"/>, or -1 if not found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
-      /// </summary>
-      /// <param name="target"></param>
-      /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      /// <returns></returns>
-      public int IndexOf(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
-      {
-        equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
+      ///// <summary>
+      ///// <para>Returns the first index of the specified <paramref name="target"/> in <paramref name="source"/>, or -1 if not found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
+      ///// </summary>
+      ///// <param name="target"></param>
+      ///// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
+      ///// <returns></returns>
+      //public int IndexOf(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
+      //{
+      //  equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
 
-        var maxIndex = source.Length - target.Length;
+      //  var maxIndex = source.Length - target.Length;
 
-        for (var index = 0; index <= maxIndex; index++)
-          if (source[index..].IsCommonPrefix(target, equalityComparer))
-            return index;
+      //  for (var index = 0; index <= maxIndex; index++)
+      //    if (source[index..].IsCommonPrefix(target, equalityComparer))
+      //      return index;
 
-        return -1;
-      }
+      //  return -1;
+      //}
 
       /// <summary>
       /// <para>Reports the index of any of the <paramref name="values"/> in the <paramref name="source"/>, or -1 if none were found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
@@ -1051,7 +1028,7 @@ namespace Flux
       {
         equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
 
-        return source.Length >= (left.Length + right.Length) && source.IsCommonPrefix(left, equalityComparer) && source.IsCommonSuffix(right, equalityComparer);
+        return source.Length >= (left.Length + right.Length) && source.StartsWith(left, equalityComparer) && source.EndsWith(right, equalityComparer);
       }
 
       #endregion
@@ -1323,35 +1300,35 @@ namespace Flux
       /// <returns></returns>
       public int LastIndexOf(System.Func<T, bool> predicate) => LastIndexOf(source, (e, i) => predicate(e));
 
-      /// <summary>
-      /// <para>Returns the last index of <paramref name="value"/> in <paramref name="source"/>, or -1 if not found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
-      /// </summary>
-      /// <param name="value"></param>
-      /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      /// <returns></returns>
-      public int LastIndexOf(T value, System.Collections.Generic.IEqualityComparer<T>? equalityComparer)
-      {
-        equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
+      ///// <summary>
+      ///// <para>Returns the last index of <paramref name="value"/> in <paramref name="source"/>, or -1 if not found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
+      ///// </summary>
+      ///// <param name="value"></param>
+      ///// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
+      ///// <returns></returns>
+      //public int LastIndexOf(T value, System.Collections.Generic.IEqualityComparer<T>? equalityComparer)
+      //{
+      //  equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
 
-        return LastIndexOf(source, (e, i) => equalityComparer.Equals(e, value));
-      }
+      //  return LastIndexOf(source, (e, i) => equalityComparer.Equals(e, value));
+      //}
 
-      /// <summary>
-      /// <para>Returns the last index of <paramref name="target"/> in <paramref name="source"/>, or -1 if not found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
-      /// </summary>
-      /// <param name="target"></param>
-      /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      /// <returns></returns>
-      public int LastIndexOf(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
-      {
-        equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
+      ///// <summary>
+      ///// <para>Returns the last index of <paramref name="target"/> in <paramref name="source"/>, or -1 if not found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
+      ///// </summary>
+      ///// <param name="target"></param>
+      ///// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
+      ///// <returns></returns>
+      //public int LastIndexOf(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
+      //{
+      //  equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
 
-        for (var index = source.Length - target.Length; index >= 0; index--)
-          if (source[index..].IsCommonPrefix(target, equalityComparer))
-            return index;
+      //  for (var index = source.Length - target.Length; index >= 0; index--)
+      //    if (source[index..].IsCommonPrefix(target, equalityComparer))
+      //      return index;
 
-        return -1;
-      }
+      //  return -1;
+      //}
 
       /// <summary>
       /// <para>Reports the index of any of the <paramref name="values"/> in the <paramref name="source"/>. or -1 if none is found. Uses the specified <paramref name="equalityComparer"/>, or default if null.</para>
@@ -1887,7 +1864,7 @@ namespace Flux
       #region LongestCommonSubstring
 
       /// <summary>
-      /// <para>Finding the longest consecutive sequence of elements common to two or more sequences.</para>
+      /// <para>Finding the longest common substring of elements common to two sequences.</para>
       /// <para><see href="https://en.wikipedia.org/wiki/Longest_common_substring_problem" /></para>
       /// <para><seealso href="http://www.geeksforgeeks.org/longest-common-substring/"/></para>
       /// </summary>
@@ -1928,7 +1905,7 @@ namespace Flux
 #if RESEARCH
 
       /// <summary>
-      /// <para>Finding the longest consecutive sequence of elements common to two or more sequences.</para>
+      /// <para>Finding the longest common substring of elements common to two sequences.</para>
       /// <para><see href="https://en.wikipedia.org/wiki/Longest_common_substring_problem"/></para>
       /// <para><seealso href="http://www.geeksforgeeks.org/longest-common-substring/"/></para>
       /// </summary>
@@ -1974,7 +1951,7 @@ namespace Flux
       }
 
       /// <summary>
-      /// <para>Finding the longest consecutive sequence of elements common to two or more sequences.</para>
+      /// <para>Finding the longest common substring of elements common to two sequences.</para>
       /// <para><see href="https://en.wikipedia.org/wiki/Longest_common_substring_problem"/></para>
       /// <para><seealso cref="http://www.geeksforgeeks.org/longest-common-substring/"/></para>
       /// </summary>
@@ -2521,7 +2498,7 @@ namespace Flux
       public System.Collections.Generic.HashSet<T> Except(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
       {
         if (source == target)
-          return new(equalityComparer); // A set minus itself is an empty set.
+          return [with(equalityComparer)]; // A set minus itself is an empty set.
 
         var except = source.ToHashSet(equalityComparer);
 
@@ -2595,7 +2572,7 @@ namespace Flux
       /// <param name="returnIfUnfound">Optional. Returns immediatly if <paramref name="returnIfUnfound"/> = true and an unfound element is found.</param>
       /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
       /// <returns></returns>
-      public (int unfoundCount, int uniqueCount) ScanSetCounts(System.ReadOnlySpan<T> target, bool returnIfUnfound, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
+      public (int unfoundCount, int uniqueCount) SetScanCounts(System.ReadOnlySpan<T> target, bool returnIfUnfound, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
       {
         equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
 
@@ -2604,7 +2581,7 @@ namespace Flux
 
         foreach (var item in target)
         {
-          if (source.IndexOf(item, equalityComparer) > -1) unique.Add(item);
+          if (source.Contains(item, equalityComparer)) unique.Add(item);
           else if (returnIfUnfound) break;
           else unfoundCount++;
         }
@@ -2622,7 +2599,7 @@ namespace Flux
       public System.Collections.Generic.HashSet<T> SymmetricExcept(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
       {
         if (source == target)
-          return new(equalityComparer); // A symmetric difference of a set with itself is an empty set.
+          return [with(equalityComparer)]; // A symmetric difference of a set with itself is an empty set.
 
         if (source.Length == 0)
           return target.ToHashSet(equalityComparer); // If source is empty, target is the result.
@@ -2760,27 +2737,25 @@ namespace Flux
 
       #region SplitRanges
 
-      public System.Collections.Generic.List<Range> SplitRanges(System.Collections.Generic.IEqualityComparer<T>? equalityComparer, params System.ReadOnlySpan<T> separators)
+      public System.Collections.Generic.List<System.Range> SplitRanges(System.Collections.Generic.IEqualityComparer<T>? equalityComparer, params System.ReadOnlySpan<T> separators)
       {
-        var split = new System.Collections.Generic.List<Range>();
+        var splits = new System.Collections.Generic.List<System.Range>();
 
         var start = 0;
 
         for (var end = 0; end < source.Length; end++)
-        {
           if (separators.Contains(source[end], equalityComparer))
           {
             if (end > start)
-              split.Add(start..end);
+              splits.Add(start..end);
 
             start = end + 1;
           }
-        }
 
         if (start < source.Length)
-          split.Add(start..source.Length);
+          splits.Add(start..source.Length);
 
-        return split;
+        return splits;
       }
 
       #endregion
@@ -2857,7 +2832,7 @@ namespace Flux
       }
 
       /// <summary>
-      /// <para>Creates a new <see cref="SpanMaker{T}"/> with all elements from <paramref name="source"/>.</para>
+      /// <para>Creates a new <see cref="ToSpanBuilder{T}"/> with all elements from <paramref name="source"/>.</para>
       /// </summary>
       /// <returns></returns>
       public SpanBuilder<T> ToSpanBuilder()
@@ -2891,28 +2866,28 @@ namespace Flux
       /// <param name="target"></param>
       /// <param name="sourceSlice"></param>
       /// <param name="targetSlice"></param>
-      /// <param name="atStart"></param>
-      /// <param name="atEnd"></param>
+      /// <param name="startLength"></param>
+      /// <param name="endLength"></param>
       /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
-      public void TrimCommonEnds(System.ReadOnlySpan<T> target, out System.ReadOnlySpan<T> sourceSlice, out System.ReadOnlySpan<T> targetSlice, out int atStart, out int atEnd, System.Collections.Generic.IEqualityComparer<T> equalityComparer)
+      public void TrimCommonEnds(System.ReadOnlySpan<T> target, out System.ReadOnlySpan<T> sourceSlice, out System.ReadOnlySpan<T> targetSlice, out int startLength, out int endLength, System.Collections.Generic.IEqualityComparer<T> equalityComparer)
       {
         sourceSlice = source;
         targetSlice = target;
 
-        atStart = sourceSlice.CommonPrefixLength(targetSlice, equalityComparer);
+        startLength = sourceSlice.CommonPrefixLength(targetSlice, equalityComparer);
 
-        if (atStart > 0) // If equality exist in the beginning, adjust.
+        if (startLength > 0) // If equality exist in the beginning, adjust.
         {
-          sourceSlice = sourceSlice[atStart..];
-          targetSlice = targetSlice[atStart..];
+          sourceSlice = sourceSlice[startLength..];
+          targetSlice = targetSlice[startLength..];
         }
 
-        atEnd = sourceSlice.CommonSuffixLength(targetSlice, equalityComparer);
+        endLength = sourceSlice.CommonSuffixLength(targetSlice, equalityComparer);
 
-        if (atEnd > 0) // If equality exist at the end, adjust.
+        if (endLength > 0) // If equality exist at the end, adjust.
         {
-          sourceSlice = sourceSlice[..^atEnd];
-          targetSlice = targetSlice[..^atEnd];
+          sourceSlice = sourceSlice[..^endLength];
+          targetSlice = targetSlice[..^endLength];
         }
       }
 
@@ -3038,10 +3013,9 @@ namespace Flux
       }
 
       /// <summary>
-      /// <para></para>
+      /// <para>Determines whether length items in a span is the same as length items in the target span.</para>
       /// </summary>
       /// <typeparam name="T"></typeparam>
-      /// <param name="source"></param>
       /// <param name="target"></param>
       /// <param name="length"></param>
       /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
@@ -3062,7 +3036,7 @@ namespace Flux
       /// <param name="target"></param>
       /// <param name="equalityComparer">If null, then <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
       /// <returns></returns>
-      public System.Collections.Generic.Dictionary<T, int> BoyerMooreHorspoolTable(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
+      private System.Collections.Generic.Dictionary<T, int> BoyerMooreHorspoolTable(System.ReadOnlySpan<T> target, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
       {
         equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
 
@@ -3451,7 +3425,7 @@ namespace Flux
         System.ArgumentOutOfRangeException.ThrowIfNegative(index);
         System.ArgumentOutOfRangeException.ThrowIfGreaterThan(index, source.Length * 8); // Cannot start beyond the source bits.
         System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count); // Must read something.
-        System.ArgumentOutOfRangeException.ThrowIfGreaterThan(count, TInteger.Zero.BitWidth); // Cannot write beyond target (buffer) bits.
+        System.ArgumentOutOfRangeException.ThrowIfGreaterThan(count, NumericTypeInfo<TInteger>.BitCount ?? throw new System.InvalidOperationException()); // Cannot write beyond target (buffer) bits.
         System.ArgumentOutOfRangeException.ThrowIfGreaterThan(index + count, source.Length * 8); // Cannot read beyond the source bits.
 
         var (byteIndex, bitOffset) = int.DivRem(index, 8);
@@ -3611,7 +3585,7 @@ namespace Flux
         equalityComparer ??= System.Collections.Generic.EqualityComparer<char>.Default;
 
         foreach (var value in any)
-          if (IndexOf(source, value, equalityComparer) is var index && index > -1)
+          if (source.IndexOf(value, equalityComparer) is var index && index > -1)
             return index;
 
         return -1;
@@ -3632,7 +3606,7 @@ namespace Flux
       public bool IsCommonPrefixAny(System.Collections.Generic.IEnumerable<string> any, int maxTestLength, System.Collections.Generic.IEqualityComparer<char>? equalityComparer)
       {
         foreach (var value in any)
-          if (IsCommonPrefix(source, value.AsSpan()[..int.Min(value.Length, maxTestLength)], equalityComparer))
+          if (source.StartsWith(value.AsSpan()[..int.Min(value.Length, maxTestLength)], equalityComparer))
             return true;
 
         return false;
@@ -3661,7 +3635,7 @@ namespace Flux
       public bool IsCommonSuffixAny(System.Collections.Generic.IEnumerable<string> any, int maxTestLength, System.Collections.Generic.IEqualityComparer<char>? equalityComparer)
       {
         foreach (var value in any)
-          if (IsCommonSuffix(source, value.AsSpan()[..int.Min(value.Length, maxTestLength)], equalityComparer))
+          if (source.EndsWith(value.AsSpan()[..int.Min(value.Length, maxTestLength)], equalityComparer))
             return true;
 
         return false;
@@ -3738,6 +3712,27 @@ namespace Flux
 
       #endregion
 
+      #region JoinRanges
+
+      public string JoinRanges(System.Collections.Generic.IList<Range> ranges, string separator)
+      {
+        var sb = new System.Text.StringBuilder();
+
+        foreach (var range in ranges)
+        {
+          if (sb.Length > 0)
+            sb.Append(separator);
+
+          var slice = source[range];
+
+          sb.Append(slice);
+        }
+
+        return sb.ToString();
+      }
+
+      #endregion
+
       #region LastIndexOfAny
 
       /// <summary>
@@ -3751,7 +3746,7 @@ namespace Flux
         equalityComparer ??= System.Collections.Generic.EqualityComparer<char>.Default;
 
         foreach (var value in any)
-          if (LastIndexOf(source, value, equalityComparer) is var index && index > -1)
+          if (source.LastIndexOf(value, equalityComparer) is var index && index > -1)
             return index;
 
         return -1;
@@ -3911,6 +3906,29 @@ namespace Flux
       }
 
       #endregion
+
+      public bool TryFindAny(ReadOnlySpan<string> candidates, out int matchIndex, out int matchLength, out int candidateIndex, System.StringComparison comparisonType)
+      {
+        for (var i = 0; i < candidates.Length; i++)
+        {
+          var candidate = candidates[i];
+
+          var index = source.IndexOf(candidate, comparisonType);
+
+          if (index >= 0)
+          {
+            matchIndex = index;
+            matchLength = candidate.Length;
+            candidateIndex = i;
+            return true;
+          }
+        }
+
+        matchIndex = -1;
+        matchLength = -1;
+        candidateIndex = -1;
+        return false;
+      }
 
       #region To..
 
@@ -4086,6 +4104,55 @@ namespace Flux
     extension<TInteger>(System.ReadOnlySpan<TInteger> source)
       where TInteger : System.Numerics.IBinaryInteger<TInteger>
     {
+      #region LongestConsecutiveSequence
+
+      /// <summary>
+      /// <para>Finds the longest consecutive sequence.</para>
+      /// </summary>
+      /// <typeparam name="T"></typeparam>
+      /// <param name="source"></param>
+      /// <returns></returns>
+      public int LongestConsecutiveSequenceLength()
+      {
+        /*
+        longest_streak = 1
+
+        for num in num_set:
+          if num - 1 not in num_set:
+            current_num = num
+            current_streak = 1
+
+            while current_num + 1 in num_set:
+              current_num += 1
+              current_streak += 1
+
+            longest_streak = max(longest_streak, current_streak)
+        */
+
+        var longest_streak = 1;
+
+        foreach (var num in source)
+        {
+          if (!source.Contains(num - TInteger.One))
+          {
+            var current_num = num;
+            var current_streak = 1;
+
+            while (source.Contains(current_num + TInteger.One))
+            {
+              current_num++;
+              current_streak++;
+            }
+
+            longest_streak = int.Max(longest_streak, current_streak);
+          }
+        }
+
+        return longest_streak;
+      }
+
+      #endregion
+
       #region SubsetSum problem
 
       /// <summary>
@@ -4165,43 +4232,41 @@ namespace Flux
       #region GetInterpolatedIndex
 
       /// <summary>
-      /// 
+      /// <para>Computes the piecewise-linear fractional rank of a target value within the sequence.</para>
+      /// <para>The result represents the interpolated index that the target would occupy in the sequence's sorted ordering.</para>
+      /// <para>For example, for the sequence [10, 80, 50, 20] and a target value of 35, the method returns 1.5. The sorted ordering of the values is [10, 20, 50, 80], and 35 lies halfway between 20 (index 1) and 50 (index 2), yielding an interpolated index of 1.5.</para>
+      /// <para>The interpolation is performed between the infimum and supremum values surrounding the target, producing a continuous (fractional) rank rather than an integral index.</para>
       /// </summary>
-      /// <param name="target"></param>
-      /// <returns></returns>
-      public double GetInterpolatedIndex(TNumber target)
+      /// <remarks>
+      /// <i>The sequence itself does not need to be sorted. The result is computed relative to the position the target would occupy in the sequence's sorted ordering.</i>
+      /// </remarks>
+      /// <param name="target">The value whose fractional rank is to be determined.</param>
+      /// <returns>The interpolated index of <paramref name="target"/> within the sequence's sorted ordering.</returns>
+      public bool TryGetInterpolatedIndex<TFloat>(TNumber target, out TFloat interpolatedIndex)
+        where TFloat : System.Numerics.IFloatingPoint<TFloat>
       {
-        if (source.IsEmpty || !source.IsOrderedAscending())
-          return double.NaN;
+        var (_, infimumIndex, _, _, supremumIndex, _) = InfimumSupremum(source, target, t => t, false);
 
-        var lo = 0;
-        var hi = source.Length - 1;
-
-        if (target < source[lo])
-          return double.NegativeInfinity; // If target is larger than the max-value of the array.
-
-        if (target > source[hi])
-          return double.PositiveInfinity; // If target is smaller than the max-value of the array.
-
-        while (hi - lo > 1) // Loop until narrowed down to two neighbors.
+        if (infimumIndex < 0 || supremumIndex < 0)
         {
-          if (TNumber.IsZero(source[hi] - source[lo]))
-            return lo; // All values same in range.
-
-          var position = lo + (double.CreateChecked(target - source[lo]) * (hi - lo) / double.CreateChecked(source[hi] - source[lo]));
-
-          var index = (int)double.Floor(position);
-
-          if (source[index] == target)
-            return index; // Exact match.
-
-          if (source[index] < target)
-            lo = index;
+          if (infimumIndex < 0)
+            interpolatedIndex = TFloat.NegativeOne; // If target is smaller than the min-value of the array.
+          else if (supremumIndex < 0)
+            interpolatedIndex = TFloat.One; // If target is larger than the max-value of the array.
           else
-            hi = index;
+            interpolatedIndex = TFloat.Zero; // If the array is empty, there can be no target.
+
+          return false;
         }
 
-        return lo + double.CreateChecked(target - source[lo]) / double.CreateChecked(source[hi] - source[lo]); // Final fractional position between low and high.
+        if (infimumIndex == supremumIndex)
+        {
+          interpolatedIndex = TFloat.CreateChecked(infimumIndex);
+          return true;
+        }
+
+        interpolatedIndex = TFloat.CreateChecked(infimumIndex) + TFloat.CreateChecked(target - source[infimumIndex]) / TFloat.CreateChecked(source[supremumIndex] - source[infimumIndex]); // Final fractional position between low and high.
+        return true;
       }
 
       #endregion

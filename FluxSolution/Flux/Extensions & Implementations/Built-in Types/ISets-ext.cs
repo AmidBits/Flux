@@ -11,7 +11,7 @@ namespace Flux
       /// <param name="returnIfUnfound"></param>
       /// <param name="equalityComparer">If null, <see cref="System.Collections.Generic.EqualityComparer{T}.Default"/> is used.</param>
       /// <returns></returns>
-      public (int unfoundCount, int uniqueCount) ScanSetCounts(System.Collections.Generic.IEnumerable<T> target, bool returnIfUnfound, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
+      public (int unfoundCount, int uniqueCount) SetScanCounts(System.Collections.Generic.IEnumerable<T> target, bool returnIfUnfound, System.Collections.Generic.IEqualityComparer<T>? equalityComparer = null)
       {
         equalityComparer ??= System.Collections.Generic.EqualityComparer<T>.Default;
 
@@ -33,86 +33,48 @@ namespace Flux
       /// </summary>
       /// <param name="other"></param>
       /// <param name="count"></param>
-      public void AddRange(System.Collections.Generic.IEnumerable<T> other, out int count)
+      public int AddRange(System.Collections.Generic.IEnumerable<T> other)
       {
-        count = 0;
+        var count = 0;
 
         foreach (var item in other)
           if (source.Add(item))
             count++;
-      }
 
-      /// <summary>
-      /// <para>Adds all elements from <paramref name="other"/> to the current <see cref="System.Collections.Generic.ISet{T}"/>.</para>
-      /// </summary>
-      /// <param name="other"></param>
-      public void AddRange(System.Collections.Generic.IEnumerable<T> other) => AddRange(source, other, out var _);
+        return count;
+      }
 
       /// <summary>
       /// <para>Adds all elements from <paramref name="other"/> to the current <see cref="System.Collections.Generic.ISet{T}"/> and returns the number of elements that were successfully added.</para>
       /// </summary>
       /// <param name="other"></param>
       /// <param name="count"></param>
-      public void AddSpan(System.ReadOnlySpan<T> other, out int count)
+      public int AddSpan(System.ReadOnlySpan<T> other)
       {
-        count = 0;
+        var count = 0;
 
         foreach (var item in other)
           if (source.Add(item))
             count++;
-      }
 
-      /// <summary>
-      /// <para>Adds all elements from <paramref name="other"/> to the current <see cref="System.Collections.Generic.ISet{T}"/> and returns the number of elements that were successfully added.</para>
-      /// </summary>
-      /// <param name="other"></param>
-      public void AddSpan(System.ReadOnlySpan<T> other) => AddSpan(source, other, out var _);
+        return count;
+      }
 
       /// <summary>
       /// <para>Removes all elements from other in the current set and returns the number of elements that were successfully removed.</para>
       /// </summary>
       /// <param name="other"></param>
       /// <param name="count"></param>
-      public void RemoveSpan(System.ReadOnlySpan<T> other, out int count)
+      public int RemoveSpan(System.ReadOnlySpan<T> other)
       {
-        count = 0;
+        var count = 0;
 
         foreach (var item in other)
           if (source.Remove(item))
             count++;
+
+        return count;
       }
-
-      /// <summary>
-      /// <para>Removes all elements from other in the current set and returns the number of elements that were successfully removed.</para>
-      /// </summary>
-      /// <param name="other"></param>
-      public void RemoveSpan(System.ReadOnlySpan<T> other) => RemoveSpan(source, other, out var _);
-
-      ///// <summary>Returns the number of unfound (not found) and the number of unique elements. Optionally the function returns early if there are unfound elements. Uses the specified equality comparer.</summary>
-      ///// <exception cref="System.ArgumentNullException"/>
-      //public static (int unfoundCount, int uniqueCount) SetCounts(System.Collections.Generic.IEnumerable<T> target, bool returnIfUnfound)
-      //{
-      //  var unfoundCount = 0;
-
-      //  var hsUnique = new System.Collections.Generic.HashSet<T>();
-
-      //  using var e = target.ThrowOnNull().GetEnumerator();
-
-      //  while (e.MoveNext())
-      //  {
-      //    if (e.Current is var current && source.Contains(current))
-      //      hsUnique.Add(current);
-      //    else
-      //    {
-      //      unfoundCount++;
-
-      //      if (returnIfUnfound)
-      //        break;
-      //    }
-      //  }
-
-      //  return (unfoundCount, hsUnique.Count);
-      //}
 
       /// <summary>Creates a new sequence of elements that are present either in the source set or in the specified target set, but not both. Uses the specified equality comparer.</summary>
       /// <exception cref="System.ArgumentNullException"/>
@@ -121,7 +83,7 @@ namespace Flux
         if (ReferenceEquals(source, target))
           return []; // A symmetric difference of a set with itself is an empty set.
 
-        if (!source.Any())
+        if (source.Count == 0)
           return target; // If source is empty, target is the result.
 
         var ths = new System.Collections.Generic.HashSet<T>(target);

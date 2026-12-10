@@ -80,6 +80,25 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, AbsoluteHumidityUnit from, AbsoluteHumidityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.AbsoluteHumidityUnit unit)
+      => unit switch
+      {
+        Units.AbsoluteHumidityUnit.GramPerCubicMeter => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.AbsoluteHumidityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.AbsoluteHumidityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.AbsoluteHumidityUnit.GramPerCubicMeter => "g/m³",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(AbsoluteHumidityUnit unit) => ConvertFromUnit(unit, m_value);
 
     public string ToUnitString(AbsoluteHumidityUnit unit, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

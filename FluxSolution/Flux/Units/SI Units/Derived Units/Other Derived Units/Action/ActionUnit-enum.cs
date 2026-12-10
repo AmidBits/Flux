@@ -4,5 +4,6 @@ namespace Flux.Units
   {
     /// <summary>This is the default unit for <see cref="Action"/>.</summary>
     JouleSecond,
+    HBar,
   }
 }

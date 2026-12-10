@@ -7,7 +7,7 @@ namespace Flux.Units
   /// <remarks>Dimensional relationship: <see cref="LinearChargeDensity"/>, <see cref="AreaDensity"/> and <see cref="ElectricChargeDensity"/>.</remarks>
   public readonly record struct ElectricChargeDensity
     : System.IComparable, System.IComparable<ElectricChargeDensity>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, ElectricChargeDensityUnit>, IUnitValueConvertible<double, ElectricChargeDensityUnit>
+    , ISiUnitValueQuantifiable<double, ElectricChargeDensityUnit>
   {
     private readonly double m_value;
 
@@ -79,6 +79,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, ElectricChargeDensityUnit from, ElectricChargeDensityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.ElectricChargeDensityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.ElectricChargeDensityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.ElectricChargeDensityUnit.CoulombPerCubicMeter => "C/m³",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(ElectricChargeDensityUnit unit) => ConvertToUnit(unit, m_value);
 

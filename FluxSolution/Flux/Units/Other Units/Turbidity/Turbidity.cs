@@ -80,6 +80,37 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, TurbidityUnit from, TurbidityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.TurbidityUnit unit)
+      => unit switch
+      {
+        Units.TurbidityUnit.NephelometricTurbidityUnits => 1,
+
+        Units.TurbidityUnit.FormazinAttenuationUnit => 1,
+        Units.TurbidityUnit.FormazinNephelometricUnit => 1,
+        Units.TurbidityUnit.FormazinTurbidityUnit => 1,
+        Units.TurbidityUnit.AmericanSocietyOfBrewingChemists => 1 / 17.5,
+        Units.TurbidityUnit.EuropeanBreweryConvention => 1 / 0.25,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.TurbidityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.TurbidityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.TurbidityUnit.NephelometricTurbidityUnits => "NTU",
+
+        Units.TurbidityUnit.FormazinAttenuationUnit => "FAU",
+        Units.TurbidityUnit.FormazinNephelometricUnit => "FNU",
+        Units.TurbidityUnit.FormazinTurbidityUnit => "FTU",
+        Units.TurbidityUnit.AmericanSocietyOfBrewingChemists => "ASBC",
+        Units.TurbidityUnit.EuropeanBreweryConvention => "EBC",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(TurbidityUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(TurbidityUnit unit = TurbidityUnit.NephelometricTurbidityUnits, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

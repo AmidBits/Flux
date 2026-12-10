@@ -39,7 +39,7 @@ namespace Flux.PlanetaryScience
     { }
 
     public KeplerianElements(double eccentricityValue, double semiMajorAxisValue, Units.LengthUnit semiMajorAxisUnit, double inclinationValue, Units.AngleUnit inclinationUnit, double longitudeOfAscendingNodeValue, Units.AngleUnit longitudeOfAscendingNodeUnit, double argumentOfPeriapsisValue, Units.AngleUnit argumentOfPeriapsisUnit, double trueAnomalyValue, Units.AngleUnit trueAnomalyUnit)
-      : this(eccentricityValue, Units.Length.ConvertFromUnit(semiMajorAxisUnit, semiMajorAxisValue), Units.Angle.ConvertFromUnit(inclinationUnit, inclinationValue), Units.Angle.ConvertFromUnit(longitudeOfAscendingNodeUnit, longitudeOfAscendingNodeValue), Units.Angle.ConvertFromUnit(argumentOfPeriapsisUnit, argumentOfPeriapsisValue), Units.Angle.ConvertFromUnit(trueAnomalyUnit, trueAnomalyValue))
+      : this(eccentricityValue, Units.Length.ConvertUnit(semiMajorAxisValue, semiMajorAxisUnit, Units.LengthUnit.Meter), Units.Angle.ConvertUnit(inclinationValue, inclinationUnit, Units.AngleUnit.Radian), Units.Angle.ConvertUnit(longitudeOfAscendingNodeValue, longitudeOfAscendingNodeUnit, Units.AngleUnit.Radian), Units.Angle.ConvertUnit(argumentOfPeriapsisValue, argumentOfPeriapsisUnit, Units.AngleUnit.Radian), Units.Angle.ConvertUnit(trueAnomalyValue, trueAnomalyUnit, Units.AngleUnit.Radian))
     { }
 
     /// <summary>

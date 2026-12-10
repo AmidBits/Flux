@@ -217,23 +217,19 @@ Build-Playlist "Yazoo" ("Tracks\Collections\Yazoo", "Tracks\Collections\Yaz")
 Build-Playlist "Yello" ("Tracks\Collections\Yello")
 Build-Playlist "Zombies" ("Tracks\Collections\Rob Zombie", "Tracks\Collections\White Zombie")
 
-Build-Playlist "All Auggie" ("Tracks\Auggie")
+Build-Playlist "All" ("Tracks\Collections")
 
-Build-Playlist "All Classical" ("Tracks\Classical")
+Build-Playlist "All Auggie" ("Tracks\Collections\Auggie")
 
-Build-Playlist "All Collections" ("Tracks\Collections")
+Build-Playlist "All Classical" ("Tracks\Collections\Classical")
 
-Build-Playlist "All Compilations" ("Tracks\Compilations")
+Build-Playlist "All Cultural" ("Tracks\Collections\Cultural")
 
-Build-Playlist "All Cultural" ("Tracks\Cultural")
-
-Build-Playlist "All Music" ("Tracks\Auggie", "Tracks\Classical", "Tracks\Collections", "Tracks\Compilations", "Tracks\Cultural", "Tracks\Soundtracks")
-
-Build-Playlist "All Soundtracks" ("Tracks\Soundtracks")
+Build-Playlist "All Soundtracks" ("Tracks\Collections\Soundtracks")
 
 Build-Playlist "Personal Jesus" ("Tracks\Collections") "*Personal Jesus*.mp3"
 
-Build-Playlist "Street Music" ("Tracks\Cultural\Dinner In Paris", "Tracks\Cultural\Putumayo Presents Italian Cafe", "Tracks\Cultural\Putumayo Presents Paris", "Tracks\Cultural\Venice Lounge")
+Build-Playlist "Street Music" ("Tracks\Collections\Cultural\Dinner In Paris", "Tracks\Collections\Cultural\Putumayo Presents Italian Cafe", "Tracks\Collections\Cultural\Putumayo Presents Paris", "Tracks\Collections\Cultural\Venice Lounge")
 
 $currentPlaylistName = "Svensk Musik"
 New-Playlist $currentPlaylistName
@@ -498,8 +494,8 @@ Add-ToPlaylist $currentPlaylistName ("Tracks/Collections/Yello/Zebra") "03 Night
 Add-ToPlaylist $currentPlaylistName ("Tracks/Collections/ZZ Top") "ZZ Top - Delirious.mp3"
 Add-ToPlaylist $currentPlaylistName ("Tracks/Collections/ZZ Top") "ZZ Top - Planet Of Women.mp3"
 
-Add-ToPlaylist $currentPlaylistName ("Tracks/Soundtracks/Gone In 60 Seconds") "Too Sick to Pray.mp3"
+Add-ToPlaylist $currentPlaylistName ("Tracks/Collections/Soundtracks/Gone In 60 Seconds") "Too Sick to Pray.mp3"
 
-Add-ToPlaylist $currentPlaylistName ("Tracks/Soundtracks/Matrix, The") "Rob D - Clubbed to Death (Kurayamino Mix).mp3"
+Add-ToPlaylist $currentPlaylistName ("Tracks/Collections/Soundtracks/Matrix, The") "Rob D - Clubbed to Death (Kurayamino Mix).mp3"
 
 Add-ToPlaylist $currentPlaylistName ("Tracks/Collections/Miscellaneous")

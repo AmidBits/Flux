@@ -5,8 +5,42 @@ namespace Flux.Units
   /// <para><see href="https://en.wikipedia.org/wiki/Temperature"/></para>
   /// </summary>
   public readonly record struct Temperature
-    : System.IComparable, System.IComparable<Temperature>, System.IEquatable<Temperature>, System.IFormattable, ISiUnitValueQuantifiable<double, TemperatureUnit>, IUnitValueConvertible<double, TemperatureUnit>
+    : System.IComparable, System.IComparable<Temperature>
+    , System.IFormattable
+    , ISiUnitValueQuantifiable<double, TemperatureUnit>
+    , IUnitValueConvertible<double, TemperatureUnit>
   {
+    private static FrozenDictionary<(TemperatureUnit From, TemperatureUnit To), System.Func<double, double>> Converters
+      = new Dictionary<(TemperatureUnit, TemperatureUnit), System.Func<double, double>>
+      {
+        [(TemperatureUnit.Celsius, TemperatureUnit.Fahrenheit)] = CelsiusToFahrenheit,
+        [(TemperatureUnit.Celsius, TemperatureUnit.Kelvin)] = CelsiusToKelvin,
+        [(TemperatureUnit.Celsius, TemperatureUnit.Rankine)] = CelsiusToRankine,
+
+        [(TemperatureUnit.Fahrenheit, TemperatureUnit.Celsius)] = FahrenheitToCelsius,
+        [(TemperatureUnit.Fahrenheit, TemperatureUnit.Kelvin)] = FahrenheitToKelvin,
+        [(TemperatureUnit.Fahrenheit, TemperatureUnit.Rankine)] = FahrenheitToRankine,
+
+        [(TemperatureUnit.Kelvin, TemperatureUnit.Celsius)] = KelvinToCelsius,
+        [(TemperatureUnit.Kelvin, TemperatureUnit.Fahrenheit)] = KelvinToFahrenheit,
+        [(TemperatureUnit.Kelvin, TemperatureUnit.Rankine)] = KelvinToRankine,
+
+        [(TemperatureUnit.Rankine, TemperatureUnit.Celsius)] = RankineToCelsius,
+        [(TemperatureUnit.Rankine, TemperatureUnit.Fahrenheit)] = RankineToFahrenheit,
+        [(TemperatureUnit.Rankine, TemperatureUnit.Kelvin)] = RankineToKelvin,
+      }
+      .ToFrozenDictionary();
+
+    public static readonly System.Collections.Frozen.FrozenDictionary<TemperatureUnit, string[]> Symbols
+      = new Dictionary<TemperatureUnit, string[]>
+      {
+        [TemperatureUnit.Kelvin] = ["K", "\u212A"],
+        [TemperatureUnit.Celsius] = ["\u00B0C", "\u2103"],
+        [TemperatureUnit.Fahrenheit] = ["\u00B0F", "\u2109"],
+        [TemperatureUnit.Rankine] = ["\u00B0Ra"],
+      }
+      .ToFrozenDictionary();
+
     /// <summary>
     /// <para>Absolute zero is 0 degree Kelvin, or -273.15 degree Celsius.</para>
     /// </summary>
@@ -17,7 +51,7 @@ namespace Flux.Units
 
     private readonly double m_kelvin;
 
-    public Temperature(double value, TemperatureUnit unit = TemperatureUnit.Kelvin) => m_kelvin = ConvertFromUnit(unit, value);
+    public Temperature(double value, TemperatureUnit unit = TemperatureUnit.Kelvin) => m_kelvin = ConvertUnit(value, unit, TemperatureUnit.Kelvin);
 
     public Temperature(MetricPrefix prefix, double kelvin) => m_kelvin = prefix.ConvertPrefix(kelvin, MetricPrefix.Unprefixed);
 
@@ -94,58 +128,22 @@ namespace Flux.Units
     public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_kelvin, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
-      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + TemperatureUnit.Kelvin.GetUnitSymbol();
+      => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(TemperatureUnit.Kelvin);
 
     #endregion // ISiUnitValueQuantifiable<>
 
     #region IUnitValueQuantifiable<>
 
-    private static double ConvertFromUnit(TemperatureUnit unit, double value)
-      => unit switch
-      {
-        TemperatureUnit.Kelvin => value,
+    public static double ConvertUnit(double value, TemperatureUnit from, TemperatureUnit to) => from == to ? value : Converters[(from, to)](value);
 
-        TemperatureUnit.Celsius => CelsiusToKelvin(value),
-        TemperatureUnit.Fahrenheit => FahrenheitToKelvin(value),
-        TemperatureUnit.Rankine => RankineToKelvin(value),
-
-        _ => unit.GetUnitFactor() * value,
-      };
-
-    private static double ConvertToUnit(TemperatureUnit unit, double value)
-      => unit switch
-      {
-        TemperatureUnit.Kelvin => value,
-
-        TemperatureUnit.Celsius => KelvinToCelsius(value),
-        TemperatureUnit.Fahrenheit => KelvinToFahrenheit(value),
-        TemperatureUnit.Rankine => KelvinToRankine(value),
-
-        _ => value / unit.GetUnitFactor(),
-      };
-
-    public static double ConvertUnit(double value, TemperatureUnit from, TemperatureUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
-
-    public static double GetUnitFactor(Units.TemperatureUnit unit)
-      => throw new System.NotImplementedException();
-
-    public static string GetUnitName(Units.TemperatureUnit unit, bool preferPlural)
+    public static string GetUnitName(TemperatureUnit unit, bool preferPlural)
       => unit.ToString().ToPluralUnitName(preferPlural);
 
-    public static string GetUnitSymbol(Units.TemperatureUnit unit, bool preferUnicode = false)
-      => unit switch
-      {
-        Units.TemperatureUnit.Kelvin => preferUnicode ? "\u212A" : "K",
-
-        Units.TemperatureUnit.Celsius => preferUnicode ? "\u2103" : "\u00B0C",
-        Units.TemperatureUnit.Fahrenheit => preferUnicode ? "\u2109" : "\u00B0F",
-        Units.TemperatureUnit.Rankine => $"\u00B0Ra",
-
-        _ => string.Empty
-      };
+    public static string GetUnitSymbol(TemperatureUnit unit, bool preferUnicode = false)
+      => Symbols.TryGetValue(unit, out var symbols) ? (preferUnicode ? symbols.Last() : symbols.First()) : string.Empty;
 
     public double GetUnitValue(TemperatureUnit unit)
-      => ConvertToUnit(unit, m_kelvin);
+      => ConvertUnit(m_kelvin, TemperatureUnit.Kelvin, unit);
 
     public string ToUnitString(TemperatureUnit unit = TemperatureUnit.Kelvin, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
     {
@@ -153,7 +151,7 @@ namespace Flux.Units
 
       return value.ToString(format, formatProvider)
         + spacing.ToSpacingString()
-        + (fullName ? unit.GetUnitName(Number.IsConsideredPlural(value)) : unit.GetUnitSymbol(false));
+        + (fullName ? GetUnitName(unit, Number.IsConsideredPlural(value)) : GetUnitSymbol(unit, false));
     }
 
     #endregion // IUnitValueQuantifiable<>

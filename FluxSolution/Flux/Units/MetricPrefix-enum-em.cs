@@ -2,6 +2,14 @@ namespace Flux
 {
   public static partial class UnitsExtensions
   {
+    public static double GetPow10(this Units.MetricPrefix source)
+      => (int)source is var exponent && exponent < 0
+      ? double.CreateChecked(System.UInt128.FastPow10Magnitude(exponent))
+      : double.CreateChecked(System.Numerics.Decimal128.FastPow10ReciprocalMagnitude(exponent));
+
+    public static double GetConversionFactor(this Units.MetricPrefix source, Units.MetricPrefix target)
+      => source.GetPow10() / target.GetPow10();
+
     /// <summary>
     /// <para></para>
     /// </summary>

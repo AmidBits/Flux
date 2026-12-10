@@ -154,7 +154,7 @@ namespace Flux
 
         var (_, unbiasedExponent, fullSignificand, _, _, _, _, _, _) = BinaryFloatingPointIeee754.AnalyzeBinary(binarySign, binaryExponent, binaryFraction, out TFloat _);
 
-        var (_, _, fractionWidth) = BinaryFloatingPointIeee754.BinaryWidth<TFloat>();
+        var (_, _, fractionWidth, _, _) = BinaryFloatingPointIeee754.BinaryBits<TFloat>();
 
         var coefficient = System.Numerics.BigInteger.CreateChecked(fullSignificand);
         var scale = 0;
@@ -184,7 +184,7 @@ namespace Flux
       public static BigDecimal CreateFromDecimalN<TDecimal>(TDecimal value)
         where TDecimal : System.Numerics.IDecimalFloatingPointIeee754<TDecimal>
       {
-        var (_, exponent, coefficient) = DecimalFloatingPointIeee754.AnalyzeDecimal(value);
+        var (_, exponent, coefficient) = DecimalFloatingPointIeee754.DecomposeDecimal(value);
 
         var scale = -exponent;
 

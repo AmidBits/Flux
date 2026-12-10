@@ -109,6 +109,25 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, AccelerationUnit from, AccelerationUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.AccelerationUnit unit)
+      => unit switch
+      {
+        Units.AccelerationUnit.MeterPerSecondSquared => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.AccelerationUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.AccelerationUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.AccelerationUnit.MeterPerSecondSquared => preferUnicode ? "\u33A8" : "m/s²",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(AccelerationUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(AccelerationUnit unit = AccelerationUnit.MeterPerSecondSquared, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

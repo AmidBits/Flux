@@ -5,21 +5,6 @@
     extension<TInteger>(TInteger)
       where TInteger : System.Numerics.IBinaryInteger<TInteger>
     {
-      #region Assert/Is/Radix
-      public static void AssertRadix<TRadix>(TRadix radix, out TInteger rdx)
-        where TRadix : System.Numerics.IBinaryInteger<TRadix>
-      {
-        if (!IsRadix(radix))
-          throw new System.ArgumentOutOfRangeException(nameof(radix));
-
-        rdx = TInteger.CreateChecked(radix);
-      }
-
-      public static bool IsRadix(TInteger radix)
-        => radix > TInteger.One;
-
-      #endregion
-
       #region ConvertToFractionalPart
 
       /// <summary>

@@ -631,7 +631,7 @@
       {
         System.ArgumentOutOfRangeException.ThrowIfNegative(exponent);
 
-        if (UInt128Extensions.TryFastPow10Magnitude(int.CreateChecked(exponent), out var pow10))
+        if (System.UInt128.TryFastPow10Magnitude(int.CreateChecked(exponent), out var pow10))
           return TInteger.CreateChecked(pow10);
 
         return TInteger.CreateChecked(System.Numerics.BigInteger.Pow(10, int.CreateChecked(exponent)));

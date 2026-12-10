@@ -30,7 +30,7 @@ namespace Flux
       /// </summary>
       /// <param name="regexPattern"></param>
       /// <returns></returns>
-      public System.Collections.Generic.List<Range> FindMatches(System.ReadOnlySpan<char> input, bool reverse = false)
+      public System.Collections.Generic.List<System.Range> FindMatches(System.ReadOnlySpan<char> input, bool reverse = false)
       {
         var ranges = new System.Collections.Generic.List<Range>();
         foreach (var vm in regex.EnumerateMatches(input))
@@ -45,7 +45,7 @@ namespace Flux
       /// </summary>
       /// <param name="regexPattern"></param>
       /// <returns></returns>
-      public System.Collections.Generic.List<Range> FindSplits(System.ReadOnlySpan<char> input, bool reverse = false)
+      public System.Collections.Generic.List<System.Range> FindSplits(System.ReadOnlySpan<char> input, bool reverse = false)
       {
         var ranges = new System.Collections.Generic.List<Range>();
         foreach (var range in regex.EnumerateSplits(input))

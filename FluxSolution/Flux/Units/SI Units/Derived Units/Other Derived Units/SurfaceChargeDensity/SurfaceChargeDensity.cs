@@ -80,6 +80,17 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, SurfaceChargeDensityUnit from, SurfaceChargeDensityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static string GetUnitName(Units.SurfaceChargeDensityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.SurfaceChargeDensityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.SurfaceChargeDensityUnit.CoulombPerSquareMeter => "C/m²",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(SurfaceChargeDensityUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(SurfaceChargeDensityUnit unit = SurfaceChargeDensityUnit.CoulombPerSquareMeter, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

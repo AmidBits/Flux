@@ -24,9 +24,9 @@ namespace Flux.CoordinateSystems
 
     public SphericalCoordinate(double radiusValue, Units.LengthUnit radiusUnit, double inclinationValue, Units.AngleUnit inclinationUnit, double azimuthValue, Units.AngleUnit azimuthUnit)
     {
-      m_radius = Units.Length.ConvertFromUnit(radiusUnit, radiusValue);
-      m_inclination = Units.Angle.ConvertFromUnit(inclinationUnit, inclinationValue);
-      m_azimuth = Units.Angle.ConvertFromUnit(azimuthUnit, azimuthValue);
+      m_radius = Units.Length.ConvertUnit(radiusValue, radiusUnit, Units.LengthUnit.Meter);
+      m_inclination = Units.Angle.ConvertUnit(inclinationValue, inclinationUnit, Units.AngleUnit.Radian);
+      m_azimuth = Units.Angle.ConvertUnit(azimuthValue, azimuthUnit, Units.AngleUnit.Radian);
     }
 
     public SphericalCoordinate(double radiusMeter, double inclinationRadian, double azimuthRadian)

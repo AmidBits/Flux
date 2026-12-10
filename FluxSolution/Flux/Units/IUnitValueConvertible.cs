@@ -12,12 +12,8 @@
     where TValue : System.IEquatable<TValue>
     where TUnit : System.Enum
   {
-    //static abstract TValue ConvertFromUnit(TUnit unit, TValue value);
-
-    //static abstract TValue ConvertToUnit(TUnit unit, TValue value);
-
     /// <summary>
-    /// <para>Convert <paramref name="value"/> in unit <paramref name="from"/> to the unit <paramref name="to"/>.</para>
+    /// <para>Convert a <paramref name="value"/> in unit <paramref name="from"/> to the unit <paramref name="to"/>.</para>
     /// </summary>
     /// <param name="value"></param>
     /// <param name="from"></param>

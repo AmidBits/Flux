@@ -75,6 +75,29 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, RadiationExposureUnit from, RadiationExposureUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.RadiationExposureUnit unit)
+      => unit switch
+      {
+        Units.RadiationExposureUnit.CoulombPerKilogram => 1,
+
+        Units.RadiationExposureUnit.Röntgen => 1.0 / 3876.0,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.RadiationExposureUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.RadiationExposureUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.RadiationExposureUnit.CoulombPerKilogram => "C/kg",
+
+        Units.RadiationExposureUnit.Röntgen => "R",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(RadiationExposureUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(RadiationExposureUnit unit = RadiationExposureUnit.CoulombPerKilogram, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

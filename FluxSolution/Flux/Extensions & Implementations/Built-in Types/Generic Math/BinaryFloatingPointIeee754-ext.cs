@@ -17,7 +17,7 @@
       [System.CLSCompliant(false)]
       public static (int Sign, long UnbiasedExponent, ulong FullSignificand, TFloat Significand, bool IsInfinity, bool IsNaN, bool IsNormal, bool IsSubnormal, bool IsZero) AnalyzeBinary(ulong binarySign, ulong binaryExponent, ulong binaryFraction, out TFloat recomputedValue)
       {
-        var (_, exponentWidth, fractionWidth) = BinaryWidth<TFloat>();
+        var (_, exponentWidth, fractionWidth, _, _) = BinaryBits<TFloat>();
 
         var exponentBias = (1L << (exponentWidth - 1)) - 1;
         var exponentMax = (1UL << exponentWidth) - 1;
@@ -61,19 +61,58 @@
         return (sign, unbiasedExponent, fullSignificand, significand, isInfinity, isNaN, isNormal, isSubnormal, isZero);
       }
 
-      public static (int SignWidth, int ExponentWidth, int FractionWidth) BinaryWidth()
+      public static (int SignBit, int ExponentBits, int FractionBits, int Precision, int ExponentBias) BinaryBits()
         => NumericTypeInfo<TFloat>.IsIeeeBinary64
-        ? (1, 11, 52)
+        ? (1, 11, 52, 53, 1023)
         : NumericTypeInfo<TFloat>.IsIeeeBinary32
-        ? (1, 8, 23)
+        ? (1, 8, 23, 24, 127)
         : typeof(TFloat) == typeof(System.Half)
-        ? (1, 5, 10)
+        ? (1, 5, 10, 11, 15)
         : throw new System.NotImplementedException();
+
+      [System.CLSCompliant(false)]
+      public static TFloat ComposeBinary(int sign, int exponent, System.UInt128 significand)
+      {
+        if (sign is not (-1 or 1)) throw new System.ArgumentOutOfRangeException(nameof(sign));
+
+        var value = TFloat.ScaleB(TFloat.CreateChecked(significand), exponent);
+
+        return sign < 0 ? -value : value;
+      }
+
+      [System.CLSCompliant(false)]
+      public static (int Sign, int Exponent, System.UInt128 Significand) DecomposeBinary(TFloat value)
+      {
+        if (TFloat.IsNaN(value)) throw new System.NotSupportedException();
+        if (TFloat.IsInfinity(value)) throw new System.NotFiniteNumberException();
+
+        if (value == TFloat.Zero)
+          return (TFloat.IsNegative(value) ? -1 : 1, 0, 0);
+
+        var sign = TFloat.IsNegative(value) ? -1 : 1;
+
+        var abs = TFloat.Abs(value);
+
+        var exponent = TFloat.ILogB(abs);
+
+        var precision = BinaryBits<TFloat>().Precision;
+
+        var significand = System.UInt128.CreateChecked(TFloat.ScaleB(abs, precision - 1 - exponent));
+
+        exponent -= precision - 1;
+
+        var tz = int.CreateChecked(System.UInt128.TrailingZeroCount(significand));
+
+        significand >>= tz;
+        exponent += tz;
+
+        return (sign, exponent, significand);
+      }
 
       [System.CLSCompliant(false)]
       public static TFloat FromBinary(ulong binarySign, ulong binaryExponent, ulong binaryFraction)
       {
-        var (_, exponentWidth, fractionWidth) = BinaryWidth<TFloat>();
+        var (_, exponentWidth, fractionWidth, _, _) = BinaryBits<TFloat>();
 
         var bits =
           (binarySign << (exponentWidth + fractionWidth)) |
@@ -119,7 +158,7 @@
       {
         var bits = ToBits(value);
 
-        var (_, exponentWidth, fractionWidth) = BinaryWidth<TFloat>();
+        var (_, exponentWidth, fractionWidth, _, _) = BinaryBits<TFloat>();
 
         var sign = (bits >>> (fractionWidth + exponentWidth)) & 1;
         var exponent = (bits >>> fractionWidth) & ((1UL << exponentWidth) - 1);

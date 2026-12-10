@@ -23,7 +23,7 @@ namespace Flux.Numerics.EuclideanRotations
     { }
 
     public EulerAngles(double yawValue, Units.AngleUnit yawUnit, double pitchValue, Units.AngleUnit pitchUnit, double rollValue, Units.AngleUnit rollUnit)
-      : this(Units.Angle.ConvertFromUnit(yawUnit, yawValue), Units.Angle.ConvertFromUnit(pitchUnit, pitchValue), Units.Angle.ConvertFromUnit(rollUnit, rollValue))
+      : this(Units.Angle.ConvertUnit(yawValue, yawUnit, Units.AngleUnit.Radian), Units.Angle.ConvertUnit(pitchValue, pitchUnit, Units.AngleUnit.Radian), Units.Angle.ConvertUnit(rollValue, rollUnit, Units.AngleUnit.Radian))
     { }
 
     public void Deconstruct(out double yaw, out double pitch, out double roll) { yaw = m_yaw; pitch = m_pitch; roll = m_roll; }

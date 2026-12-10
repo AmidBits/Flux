@@ -41,8 +41,8 @@ namespace Flux
         var ucsb = new System.Text.StringBuilder(unicodeCategory == System.Globalization.UnicodeCategory.OtherNotAssigned ? unicodeCategory.ToString()[5..] : unicodeCategory.ToString());
         var ucms = ToCategoryMajor(unicodeCategory).ToString();
 
-        if (ucsb.ToString().AsSpan().IsCommonSuffix(ucms)) ucsb = ucsb.Remove(ucsb.Length - ucms.Length, ucms.Length); // Either fix the unicode category that ends with its own category major.
-        else if (ucsb.ToString().AsSpan().IsCommonPrefix(ucms)) ucsb = ucsb.Remove(0, ucms.Length); // Or fix the unicode category that starts with its own category major.
+        if (ucsb.ToString().AsSpan().EndsWith(ucms)) ucsb = ucsb.Remove(ucsb.Length - ucms.Length, ucms.Length); // Either fix the unicode category that ends with its own category major.
+        else if (ucsb.ToString().AsSpan().StartsWith(ucms)) ucsb = ucsb.Remove(0, ucms.Length); // Or fix the unicode category that starts with its own category major.
 
         ucsb.PrefixCapWords();
 

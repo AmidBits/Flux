@@ -7,7 +7,7 @@ namespace Flux.Units
   /// <remarks>Dimensional relationship: <see cref="LinearDensity"/>, <see cref="AreaDensity"/> and <see cref="EnergyDensity"/>.</remarks>
   public readonly record struct EnergyDensity
     : System.IComparable, System.IComparable<EnergyDensity>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, EnergyDensityUnit>, IUnitValueConvertible<double, EnergyDensityUnit>
+    , ISiUnitValueQuantifiable<double, EnergyDensityUnit>
   {
     private readonly double m_value;
 
@@ -79,6 +79,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, EnergyDensityUnit from, EnergyDensityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.EnergyDensityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.EnergyDensityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.EnergyDensityUnit.JoulePerCubicMeter => "J/m³",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(EnergyDensityUnit unit) => ConvertToUnit(unit, m_value);
 

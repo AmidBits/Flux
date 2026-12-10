@@ -5,10 +5,24 @@
     extension<TInteger>(TInteger)
       where TInteger : System.Numerics.IBinaryInteger<TInteger>
     {
+      /// <summary>
+      /// <para>Returns the size, in number of bits, of the type, as reported by <see cref="System.Numerics.IBinaryNumber{TSelf}.AllBitsSet"/>.</para>
+      /// <para>Fixed numeric types, such as byte, int, UInt128, etc. return the static expected bit width, 8, 32, 128, respectively.</para>
+      /// <para>Dynamic numeric types, such as <see cref="System.Numerics.BigInteger"/>, return the number of bits in their initial state.</para>
+      /// </summary>
+      public static int GetBitWidth()
+        => int.CreateChecked(TInteger.PopCount(TInteger.AllBitsSet));
+
       #region BitLengthToDigitCount
 
-      public static TInteger BitLengthToDigitCount(TInteger bitLength, TInteger radix)
-        => TInteger.CreateChecked(double.Floor(double.CreateChecked(bitLength - TInteger.One) / double.Log2(double.CreateChecked(radix)))) + TInteger.One;
+      public static TInteger BitLengthToDigitCount<TRadix>(TInteger bitLength, TRadix radix)
+        where TRadix : System.Numerics.IBinaryInteger<TRadix>
+      {
+        AssertBitLength(bitLength, out int _);
+        AssertRadix(radix, out int _);
+
+        return TInteger.CreateChecked(double.Floor(double.CreateChecked(bitLength - TInteger.One) / double.Log2(double.CreateChecked(radix)))) + TInteger.One;
+      }
 
       #endregion
 
@@ -45,14 +59,12 @@
       /// <remarks><c>PLEASE NOTE THAT THE FIRST ARGUMENT (<paramref name="count"/> for extension method) IS THE NUMBER OF BITS (to account for).</c></remarks>
       public static TInteger CreateLsbMask(TInteger count)
       {
-        var cnt = int.CreateChecked(count);
-
-        System.ArgumentOutOfRangeException.ThrowIfGreaterThan(cnt, count.BitWidth);
+        System.ArgumentOutOfRangeException.ThrowIfNegative(count);
 
         if (TInteger.IsZero(count))
           return count;
 
-        return (((TInteger.One << (cnt - 1)) - TInteger.One) << 1) | TInteger.One;
+        return (((TInteger.One << (int.CreateChecked(count) - 1)) - TInteger.One) << 1) | TInteger.One;
       }
 
       /// <summary>
@@ -89,10 +101,14 @@
       /// <remarks><c>PLEASE NOTE THAT THE FIRST ARGUMENT (<paramref name="count"/> for extension method) IS THE NUMBER OF BITS (to account for).</c></remarks>
       public static TInteger CreateMsbMask(TInteger count)
       {
+        System.ArgumentOutOfRangeException.ThrowIfNegative(count);
+
         if (TInteger.IsZero(count))
           return count;
 
-        return CreateLsbMask(count) << (TInteger.Zero.BitWidth - int.CreateChecked(count));
+        var lsbMask = CreateLsbMask(count);
+
+        return lsbMask << (lsbMask.BitWidth - int.CreateChecked(count));
       }
 
       /// <summary>
@@ -156,7 +172,7 @@
 
       #endregion
 
-      #region MaxRepresentableDigitCount
+      #region MaxDigitCountForBitLength
 
       /// <summary>
       /// <para>Computes the max number of digits that can be represented by the specified <paramref name="bitLength"/> (number of bits) in <paramref name="radix"/> (number base) and whether to <paramref name="accountForSignBit"/>.</para>
@@ -168,19 +184,38 @@
       /// <param name="radix">This is the radix (base) to use.</param>
       /// <param name="accountForSignBit">Indicates whether one bit should be used for the sign.</param>
       /// <returns></returns>
-      public static int MaxRepresentableDigitCount<TRadix>(TInteger bitLength, TRadix radix, bool accountForSignBit)
+      public static int MaxDigitCountForBitLength<TRadix>(TInteger bitLength, TRadix radix, bool accountForSignBit)
         where TRadix : System.Numerics.IBinaryInteger<TRadix>
       {
-        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bitLength);
-        System.ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(radix, TRadix.One);
+        AssertBitLength(bitLength, out int _);
+        AssertRadix(radix, out int _);
 
         var effectiveBitLength = accountForSignBit ? bitLength - TInteger.One : bitLength;
 
         System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(effectiveBitLength);
 
-        var mask = CreateLsbMask(System.UInt128.CreateChecked(effectiveBitLength)); // Create a bit-mask representing the greatest value for the bit-length. System.UInt128 is used to ensure that the mask can be created for all bit-lengths, even those greater than 64 bits.
+        var maxValue = CreateLsbMask(System.UInt128.CreateChecked(effectiveBitLength)); // Create a bit-mask representing the greatest value for the bit-length. System.UInt128 is used to ensure that the mask can be created for all bit-lengths, even those greater than 64 bits.
 
-        return int.CreateChecked(DigitCount(mask, radix));
+        return int.CreateChecked(DigitCount(maxValue, radix));
+      }
+
+      #endregion
+
+      #region MinDigitCountForBitLength
+
+      public static int MinDigitCountForBitLength<TRadix>(TInteger bitLength, TRadix radix, bool accountForSignBit)
+        where TRadix : System.Numerics.IBinaryInteger<TRadix>
+      {
+        AssertBitLength(bitLength, out int _);
+        AssertRadix(radix, out int _);
+
+        var effectiveBitLength = accountForSignBit ? bitLength - TInteger.One : bitLength;
+
+        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(effectiveBitLength);
+
+        var minValue = TInteger.One << int.CreateChecked(effectiveBitLength - TInteger.One);
+
+        return int.CreateChecked(DigitCount(minValue, radix));
       }
 
       #endregion
@@ -364,19 +399,6 @@
         ? value.BitWidth // When value is negative, return the bit-count (i.e. based on the storage strategy).
         : value.GetShortestBitLength(); // Otherwise, return the .NET shortest-bit-length.
 
-#if INCLUDE_SCRATCH
-
-      /// <summary>
-      /// <para><see href="https://aggregate.org/MAGIC/#Log2%20of%20an%20Integer"/></para>
-      /// </summary>
-      /// <typeparam name="TInteger"></typeparam>
-      /// <param name="value"></param>
-      /// <returns></returns>
-      public TInteger ScratchBitLength
-        => ScratchLog2(value) + TInteger.One;
-
-#endif
-
       #endregion
 
       #region BitWidth
@@ -386,12 +408,11 @@
       /// <para>For fixed-size types, the returned value is the type's pre-defined width (for example <see langword="int"/> = 32 and <see langword="long"/> = 64).</para>
       /// <para>For dynamic-size types, such as <see cref="System.Numerics.BigInteger"/>, the returned value is the width of the allocated representation currently used to store the value.</para>
       /// </summary>
-      public int BitWidth
-        => value.ByteCount * 8;
+      public int BitWidth => value.GetByteCount() * 8;
 
       #endregion
 
-      #region ByteCount
+      #region GetByteCount
 
       /// <summary>
       /// <para>Using the built-in <see cref="System.Numerics.IBinaryInteger{TInteger}.GetByteCount()"/>.</para>
@@ -399,35 +420,17 @@
       /// <remarks>
       /// <para>Note that some datatypes, e.g. <see cref="System.Numerics.BigInteger"/>, use dynamic storage strategies.</para>
       /// </remarks>
-      public int ByteCount
-        => value.GetByteCount();
+      public int ByteCount => value.GetByteCount();
 
-      ///// <summary>
-      ///// <para>Using the built-in <see cref="System.Numerics.IBinaryInteger{TInteger}.PopCount(TInteger)"/>.</para>
-      ///// </summary>
-      ///// <returns>The population count of <paramref name="value"/>, i.e. the number of bits set to 1 in <paramref name="value"/>.</returns>
-      //public int GetPopCount()
-      //  => int.CreateChecked(TInteger.PopCount(value));
+      #endregion
 
-#if INCLUDE_SCRATCH
+      #region PopCount
 
-      public int ScratchGetPopCount()
-      {
-        System.ArgumentOutOfRangeException.ThrowIfNegative(value);
-
-        var count = 0;
-
-        while (value > TInteger.Zero)
-        {
-          count++;
-
-          value &= value - TInteger.One; // Clear the LS1B.
-        }
-
-        return count;
-      }
-
-#endif
+      /// <summary>
+      /// <para>Using the built-in <see cref="System.Numerics.IBinaryInteger{TInteger}.PopCount(TInteger)"/>.</para>
+      /// </summary>
+      /// <returns>The population count of <paramref name="value"/>, i.e. the number of bits set to 1 in <paramref name="value"/>.</returns>
+      public int PopCount => int.CreateChecked(TInteger.PopCount(value));
 
       #endregion
 
@@ -439,9 +442,7 @@
       /// <remarks>The LS1B is the largest power of two that is also a divisor of <paramref name="value"/>.</remarks>
       /// <see href="https://aggregate.org/MAGIC/#Least%20Significant%201%20Bit"/>
       public TInteger LeastSignificant1Bit
-        => value & ((~value) + TInteger.One);
-      //=> (value ^ (value & (value - TInteger.One))); // Alternative to the above.
-      //=> (value & -value); // <<< This optimized version does not work on unsigned integers, obviously since the number has to be negated.
+        => value & ((~value) + TInteger.One); // Works on signed or unsigned integers.
 
       #endregion
 
@@ -461,26 +462,7 @@
       public TInteger MostSignificant1Bit
         => TInteger.IsZero(value)
         ? value
-        : TInteger.One << int.CreateChecked(TInteger.Log2(value)); // alternative: TInteger.One << (value.GetBitLength() - 1);
-
-#if INCLUDE_SCRATCH
-
-            public TInteger ScratchLeastSignificant1Bit
-              => value & ((~value) + TInteger.One); // Works on signed or unsigned integers.
-            //=> (value ^ (value & (value - TInteger.One))); // Alternative to the above.
-            //=> (value & -value); // Does not work on unsigned integers.
-
-            public TInteger ScratchMostSignificant1Bit
-            {
-              get
-              {
-                value = ScratchBitFoldRight(value);
-
-                return value & ~(value >> 1);
-              }
-            }
-
-#endif
+        : TInteger.One << (value.BitLength - 1);
 
       #endregion
 

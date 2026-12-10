@@ -81,6 +81,25 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, TorqueUnit from, TorqueUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.TorqueUnit unit)
+      => unit switch
+      {
+        Units.TorqueUnit.NewtonMeter => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.TorqueUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.TorqueUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.TorqueUnit.NewtonMeter => preferUnicode ? "N\u22C5m" : "N·m",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(TorqueUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(TorqueUnit unit = TorqueUnit.NewtonMeter, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)

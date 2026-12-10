@@ -54,6 +54,7 @@ namespace Flux
         return true;
       }
 
+
       #endregion
 
       #region ReverseBits..

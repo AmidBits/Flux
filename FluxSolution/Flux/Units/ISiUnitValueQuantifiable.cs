@@ -11,8 +11,9 @@
   /// <para>No <see cref="ISiUnitValueQuantifiable{TValue, TUnit}"/>.GetSiPrefixName() exists. There are only enum labels, no modifiers, e.g. plural, etc. Try <see cref="MetricPrefix"/>.GetUnitName() instead.</para>
   /// </remarks>
   public interface ISiUnitValueQuantifiable<TValue, TUnit>
-    : IUnitValueQuantifiable<TValue, TUnit>
-    where TValue : System.IEquatable<TValue>//, System.IComparable<TValue> // System.Numerics.INumber<TValue> // System.Numerics.INumber<TValue>
+    : IValueQuantifiable<TValue>
+    //: IUnitValueQuantifiable<TValue, TUnit>
+    where TValue : System.IEquatable<TValue>
     where TUnit : System.Enum
   {
     /// <summary>

@@ -6,7 +6,7 @@ namespace Flux.Units
   /// </summary>
   public readonly record struct Permeability
     : System.IComparable, System.IComparable<Permeability>, System.IFormattable
-    , ISiUnitValueQuantifiable<double, PermeabilityUnit>, IUnitValueConvertible<double, PermeabilityUnit>
+    , ISiUnitValueQuantifiable<double, PermeabilityUnit>
   {
     private readonly double m_value;
 
@@ -74,6 +74,17 @@ namespace Flux.Units
       };
 
     public static double ConvertUnit(double value, PermeabilityUnit from, PermeabilityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
+
+    public static string GetUnitName(Units.PermeabilityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.PermeabilityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.PermeabilityUnit.HenryPerMeter => "H/m",
+
+        _ => string.Empty,
+      };
 
     public double GetUnitValue(PermeabilityUnit unit) => ConvertToUnit(unit, m_value);
 

@@ -13,7 +13,5 @@ namespace Flux.Units
     Hour,
     Day,
     Week,
-    /// <summary>Represents the musical BPM.</summary>
-    BeatPerMinute
   }
 }

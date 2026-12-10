@@ -74,6 +74,25 @@ namespace Flux.Units
 
     public static double ConvertUnit(double value, RelativeHumidityUnit from, RelativeHumidityUnit to) => ConvertToUnit(to, ConvertFromUnit(from, value));
 
+    public static double GetUnitFactor(Units.RelativeHumidityUnit unit)
+      => unit switch
+      {
+        Units.RelativeHumidityUnit.Percent => 1,
+
+        _ => double.NaN
+      };
+
+    public static string GetUnitName(Units.RelativeHumidityUnit unit, bool preferPlural)
+      => unit.ToString().ToPluralUnitName(preferPlural);
+
+    public static string GetUnitSymbol(Units.RelativeHumidityUnit unit, bool preferUnicode = false)
+      => unit switch
+      {
+        Units.RelativeHumidityUnit.Percent => "%",
+
+        _ => string.Empty,
+      };
+
     public double GetUnitValue(RelativeHumidityUnit unit) => ConvertToUnit(unit, m_value);
 
     public string ToUnitString(RelativeHumidityUnit unit = RelativeHumidityUnit.Percent, string? format = null, System.IFormatProvider? formatProvider = null, UnicodeSpacing spacing = UnicodeSpacing.Space, bool fullName = false)
