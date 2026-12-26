@@ -12,7 +12,7 @@ namespace Flux.Units
 
     public Energy(double value, EnergyUnit unit = EnergyUnit.Joule) => m_joule = ConvertFromUnit(unit, value);
 
-    public Energy(MetricPrefix prefix, double joule) => m_joule = prefix.ConvertPrefix(joule, MetricPrefix.Unprefixed);
+    public Energy(MetricPrefix prefix, double joule) => m_joule = prefix.ConvertValue(joule, MetricPrefix.Unprefixed);
 
     public Energy(Pressure pressure, Volume volumn) => m_joule = pressure.Value * volumn.Value;
 
@@ -57,7 +57,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_joule, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_joule, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + EnergyUnit.Joule.GetUnitSymbol();

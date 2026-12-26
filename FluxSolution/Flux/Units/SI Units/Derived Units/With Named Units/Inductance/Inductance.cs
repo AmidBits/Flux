@@ -12,7 +12,7 @@ namespace Flux.Units
 
     public Inductance(double value, InductanceUnit unit = InductanceUnit.Henry) => m_henry = ConvertFromUnit(unit, value);
 
-    public Inductance(MetricPrefix prefix, double henry) => m_henry = prefix.ConvertPrefix(henry, MetricPrefix.Unprefixed);
+    public Inductance(MetricPrefix prefix, double henry) => m_henry = prefix.ConvertValue(henry, MetricPrefix.Unprefixed);
 
     #region Overloaded operators
 
@@ -51,7 +51,7 @@ namespace Flux.Units
 
     #region ISiPrefixValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_henry, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_henry, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + InductanceUnit.Henry.GetUnitSymbol();

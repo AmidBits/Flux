@@ -2,6 +2,33 @@
 {
   public static partial class BinaryFloatingPointIeee754
   {
+    [System.CLSCompliant(false)]
+    internal static ulong UlpDistance<TFloat>(TFloat left, TFloat right)
+      where TFloat : System.Numerics.IBinaryFloatingPointIeee754<TFloat>
+    {
+      if (TFloat.IsNaN(left) || TFloat.IsNaN(right))
+        throw new System.ArithmeticException("NaN has no meaningful ULP distance.");
+
+      if (left == right)
+        return 0UL;
+
+      if (NumericTypeInfo<TFloat>.IsIeeeBinary64)
+        return ulong.AbsDifference(ToOrdered(double.CreateChecked(left)), ToOrdered(double.CreateChecked(right)));
+      else if (NumericTypeInfo<TFloat>.IsIeeeBinary32)
+        return ulong.AbsDifference(ToOrdered(float.CreateChecked(left)), ToOrdered(float.CreateChecked(right)));
+      else if (typeof(TFloat) == typeof(System.Half))
+        return ulong.AbsDifference(ToOrdered(System.Half.CreateChecked(left)), ToOrdered(System.Half.CreateChecked(right)));
+      else throw new System.NotImplementedException(typeof(TFloat).Name);
+    }
+
+    internal static TFloat UlpOffset<TFloat>(TFloat value, long count)
+      where TFloat : System.Numerics.IBinaryFloatingPointIeee754<TFloat>
+    {
+      var ordered = System.Int128.CreateChecked(ToOrdered(value));
+      ordered += count;
+      return FromOrdered<TFloat>(ulong.CreateChecked(ordered));
+    }
+
     #region Binary (16/32/64) functions
 
     private const ulong HalfSignMask = 0x8000UL;
@@ -183,11 +210,11 @@
         var bits = ToBits(value);
 
         if (NumericTypeInfo<TFloat>.IsIeeeBinary64)
-          return (bits & DoubleSignMask) != 0 ? ~bits : bits | DoubleSignMask;
+          return (bits & DoubleSignMask) != 0 ? ~bits & (DoubleSignMask | DoubleValueMask) : bits | DoubleSignMask;
         else if (NumericTypeInfo<TFloat>.IsIeeeBinary32)
-          return (bits & SingleSignMask) != 0 ? ~bits : bits | SingleSignMask;
+          return (bits & SingleSignMask) != 0 ? ~bits & (SingleSignMask | SingleValueMask) : bits | SingleSignMask;
         else if (typeof(TFloat) == typeof(System.Half))
-          return (bits & HalfSignMask) != 0 ? ~bits : bits | HalfSignMask;
+          return (bits & HalfSignMask) != 0 ? ~bits & (HalfSignMask | HalfValueMask) : bits | HalfSignMask;
         else throw new System.NotImplementedException();
       }
     }

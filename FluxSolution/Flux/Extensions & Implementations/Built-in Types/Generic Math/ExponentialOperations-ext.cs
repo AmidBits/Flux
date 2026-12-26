@@ -434,7 +434,7 @@
       /// <returns></returns>
       private static int PowMaximumBitLength<TExponent>(TInteger value, TExponent exponent)
         where TExponent : System.Numerics.IBinaryInteger<TExponent>
-        => checked(value.BitLength * int.CreateChecked(exponent));
+        => checked(GetBitLength(value) * int.CreateChecked(exponent));
 
       #endregion
 
@@ -631,29 +631,13 @@
       {
         System.ArgumentOutOfRangeException.ThrowIfNegative(exponent);
 
-        if (System.UInt128.TryFastPow10Magnitude(int.CreateChecked(exponent), out var pow10))
-          return TInteger.CreateChecked(pow10);
+        var values = UInt128Extensions.Pow10Table;
 
-        return TInteger.CreateChecked(System.Numerics.BigInteger.Pow(10, int.CreateChecked(exponent)));
-      }
+        var absExponent = int.CreateChecked(TInteger.Abs(exponent));
 
-      /// <summary>
-      /// <para>Attempts to compute 10 raised to the power of <paramref name="exponent"/>: <c>10^exponent</c></para>
-      /// </summary>
-      /// <param name="exponent"></param>
-      /// <returns>true if the value was computed successfully; otherwise, false.</returns>
-      public static bool TryPow10(TInteger exponent, out TInteger pow10)
-      {
-        try
-        {
-          pow10 = Pow10(exponent);
-          return true;
-        }
-        catch (System.ArgumentOutOfRangeException) { }
-        catch (System.OverflowException) { }
-
-        pow10 = TInteger.Zero;
-        return false;
+        return (absExponent < values.Length)
+          ? TInteger.CreateChecked(values[absExponent])
+          : TInteger.CreateChecked(System.Numerics.BigInteger.Pow(10, absExponent));
       }
 
       #endregion
@@ -670,27 +654,9 @@
       {
         System.ArgumentOutOfRangeException.ThrowIfNegative(exponent);
 
-        if (!NumericTypeInfo<TInteger>.IsSystemNumericsBigInteger && exponent >= TInteger.CreateChecked(TInteger.Zero.BitWidth)) throw new System.OverflowException();
+        if (!NumericTypeInfo<TInteger>.IsArbitraryPrecision && exponent >= TInteger.CreateChecked(BitWidth<TInteger>())) throw new System.OverflowException();
 
         return TInteger.One << int.CreateChecked(exponent);
-      }
-
-      /// <summary>
-      /// <para>Attempts to compute of 2 raised to the power of <paramref name="exponent"/>: <c>2^exponent</c></para>
-      /// </summary>
-      /// <param name="exponent"></param>
-      /// <param name="pow2"></param>
-      /// <returns>true if the value was computed successfully; otherwise, false.</returns>
-      public static bool TryPow2(TInteger exponent, out TInteger pow2)
-      {
-        if (TInteger.IsNegative(exponent) || (!NumericTypeInfo<TInteger>.IsSystemNumericsBigInteger && exponent >= TInteger.CreateChecked(TInteger.Zero.BitWidth)))
-        {
-          pow2 = TInteger.Zero;
-          return false;
-        }
-
-        pow2 = TInteger.One << int.CreateChecked(exponent);
-        return true;
       }
 
       #endregion

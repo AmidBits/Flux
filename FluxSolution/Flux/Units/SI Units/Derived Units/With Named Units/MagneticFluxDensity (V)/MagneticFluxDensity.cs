@@ -12,7 +12,7 @@ namespace Flux.Units
 
     public MagneticFluxDensity(double value, MagneticFluxDensityUnit unit = MagneticFluxDensityUnit.Tesla) => m_tesla = ConvertFromUnit(unit, value);
 
-    public MagneticFluxDensity(MetricPrefix prefix, double tesla) => m_tesla = prefix.ConvertPrefix(tesla, MetricPrefix.Unprefixed);
+    public MagneticFluxDensity(MetricPrefix prefix, double tesla) => m_tesla = prefix.ConvertValue(tesla, MetricPrefix.Unprefixed);
 
     /// <summary>
     /// <para>Creates a new magnetic flux density from the length (magnitude) of <paramref name="vector"/> and <paramref name="unit"/>.</para>
@@ -65,7 +65,7 @@ namespace Flux.Units
 
     #region ISiPrefixValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_tesla, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_tesla, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + MagneticFluxDensityUnit.Tesla.GetUnitSymbol();

@@ -23,6 +23,33 @@ namespace Flux
 
 #endif
 
+    internal static decimal Ulp(decimal value)
+    {
+      var bits = decimal.GetBits(value);
+      var scale = (uint)((bits[3] >> 16) & 0xFF);
+      var ulp = Decimal128Extensions.FastPow10ReciprocalMagnitude(int.CreateChecked(scale));
+      return decimal.CreateChecked(ulp);
+    }
+
+    internal static System.Numerics.BigInteger UlpDistance(decimal left, decimal right)
+    {
+      var (_, leftScale, leftSignificand) = ExtractDecimalFields(left, out var _);
+      var (_, rightScale, rightSignificand) = ExtractDecimalFields(right, out var _);
+
+      var scale = int.Max(leftScale, rightScale);
+      var leftOrdered = leftSignificand * System.Numerics.BigInteger.Pow10(scale - leftScale);
+      var rightOrdered = rightSignificand * System.Numerics.BigInteger.Pow10(scale - rightScale);
+
+      return System.Numerics.BigInteger.Abs(leftOrdered - rightOrdered);
+    }
+
+    internal static decimal UlpOffset(decimal value, long count)
+    {
+      var ulp = Ulp(value);
+
+      return (count >= 0) ? value + ulp * count : value - ulp * count;
+    }
+
     //#region Tables of scale factors (negative and positive)
 
     ///// <summary>
@@ -79,7 +106,7 @@ namespace Flux
 
         var sign = decimal.Sign(value);
 
-        var scaleMultiplier = decimal.CreateChecked(UInt128Extensions.Pow10[scale]);
+        var scaleMultiplier = decimal.CreateChecked(UInt128Extensions.Pow10Table[scale]);
 
         return (sign, scaleMultiplier);
       }
@@ -100,13 +127,15 @@ namespace Flux
       }
 
       [System.CLSCompliant(false)]
-      public static (uint SignBit, uint Scale, System.UInt128 UnsignedMagnitude) ToDecimalBinary(System.Decimal value)
+      public static (uint SignBit, uint Scale, System.UInt128 UnsignedMagnitude) ToDecimalBinary(System.Decimal value, out System.UInt128 scaleMultiplier)
       {
         var bits = decimal.GetBits(value);
 
         var scale = (uint)(bits[3] >> 16) & 0xFF;
         var signBit = (uint)bits[3] >>> 31;
         var unsignedMagnitude = ((System.UInt128)bits[2] << 64) | ((System.UInt128)bits[1] << 32) | (System.UInt128)bits[0];
+
+        scaleMultiplier = UInt128Extensions.Pow10Table[scale];
 
         return (signBit, scale, unsignedMagnitude);
       }
@@ -115,11 +144,13 @@ namespace Flux
 
       #region ExtractDecimalFields
 
-      public static (int Sign, int Scale, System.Int128 Magnitude) ExtractDecimalFields(System.Decimal value)
+      public static (int Sign, int Scale, System.Int128 Magnitude) ExtractDecimalFields(System.Decimal value, out System.Int128 scaleMultiplier)
       {
-        var (signBit, scale, unsignedMagnitude) = ToDecimalBinary(value);
+        var (_, scale, unsignedMagnitude) = ToDecimalBinary(value, out var uScaleMultiplier);
 
-        var (sign, _) = AnalyzeDecimalBinary(signBit, scale, unsignedMagnitude);
+        scaleMultiplier = System.Int128.CreateChecked(uScaleMultiplier);
+
+        var sign = decimal.Sign(value);
 
         return (sign, (int)scale, (System.Int128)unsignedMagnitude);
       }
@@ -139,9 +170,9 @@ namespace Flux
       /// <returns></returns>
       public static (System.Int128 IntegralPart, decimal FractionalPart, System.Int128 FractionalPartAsIntegral) GetDecimalParts(System.Decimal value, out decimal scaleMultiplier)
       {
-        var (signBit, scale, unsignedMagnitude) = ToDecimalBinary(value);
+        var (signBit, scale, unsignedMagnitude) = ToDecimalBinary(value, out var uScaleMultiplier);
 
-        (var _, scaleMultiplier) = AnalyzeDecimalBinary(signBit, scale, unsignedMagnitude);
+        scaleMultiplier = decimal.CreateChecked(uScaleMultiplier);
 
         var truncatedValue = decimal.Truncate(value);
 

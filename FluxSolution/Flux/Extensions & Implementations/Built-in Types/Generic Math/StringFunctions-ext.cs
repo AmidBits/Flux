@@ -19,7 +19,7 @@ namespace Flux
       public static string ToBinaryString(TInteger value, int minLength = 1, string? alphabet = null)
       {
         if (minLength <= 0)
-          minLength = value.BitWidth;
+          minLength = GetBitWidth(value);
 
         alphabet ??= System.Text.Encoding.Base62;
 
@@ -27,7 +27,7 @@ namespace Flux
 
         var indices = new System.Collections.Generic.List<int>();
 
-        for (var bitIndex = int.Min(int.Max(value.GetShortestBitLength(), minLength), value.BitWidth) - 1; bitIndex >= 0; bitIndex--)
+        for (var bitIndex = int.Min(int.Max(value.GetShortestBitLength(), minLength), GetBitWidth(value)) - 1; bitIndex >= 0; bitIndex--)
         {
           var bitValue = int.CreateChecked((value >>> bitIndex) & TInteger.One);
 
@@ -61,7 +61,7 @@ namespace Flux
       public static string ToDecimalString(TInteger value, int minLength = 1, string? alphabet = null, char negativeSymbol = '\u002D')
       {
         if (minLength <= 0)
-          minLength = MaxDigitCountForBitLength(value.BitWidth, 10, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
+          minLength = MaxDigitCountForBitLength(GetBitWidth(value), 10, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
 
         alphabet ??= System.Text.Encoding.Base62;
 
@@ -96,7 +96,7 @@ namespace Flux
       public static string ToHexadecimalString(TInteger value, int minLength = 1, string? alphabet = null)
       {
         if (minLength <= 0)
-          minLength = MaxDigitCountForBitLength(value.BitWidth, 16, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
+          minLength = MaxDigitCountForBitLength(GetBitWidth(value), 16, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
 
         alphabet ??= System.Text.Encoding.Base62;
 
@@ -131,7 +131,7 @@ namespace Flux
       public static string ToOctalString(TInteger value, int minLength = 1, string? alphabet = null)
       {
         if (minLength <= 0)
-          minLength = MaxDigitCountForBitLength(value.BitWidth, 8, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
+          minLength = MaxDigitCountForBitLength(GetBitWidth(value), 8, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
 
         alphabet ??= System.Text.Encoding.Base62;
 
@@ -196,7 +196,7 @@ namespace Flux
           return ToHexadecimalString(value, minLength, alphabet);
         else
         {
-          if (minLength <= 0) minLength = MaxDigitCountForBitLength(value.BitWidth, rdx, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
+          if (minLength <= 0) minLength = MaxDigitCountForBitLength(GetBitWidth(value), rdx, NumericTypeInfo<TInteger>.ImplementsISignedNumber);
 
           alphabet ??= System.Text.Encoding.Base62;
 

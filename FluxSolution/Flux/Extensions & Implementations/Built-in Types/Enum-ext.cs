@@ -69,9 +69,9 @@ namespace Flux
       /// <typeparam name="T"></typeparam>
       /// <param name="source"></param>
       /// <returns></returns>
-      public static (TEnum InfimumItem, int InfimumIndex, int InfimumValue, TEnum SupremumItem, int SupremumIndex, int SupremumValue) InfimumSupremum<TEnum>(TEnum source)
+      public static (TEnum InfimumItem, int InfimumIndex, int InfimumValue, TEnum SupremumItem, int SupremumIndex, int SupremumValue) InfimumSupremum<TEnum>(TEnum source, bool strict)
         where TEnum : struct, System.Enum
-        => System.Enum.GetValues<TEnum>().InfimumSupremum((int)(object)source, e => (int)(object)e, true);
+        => System.Enum.GetValues<TEnum>().InfimumSupremum((int)(object)source, e => (int)(object)e, strict);
 
       #endregion
     }

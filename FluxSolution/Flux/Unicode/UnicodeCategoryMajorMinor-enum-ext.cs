@@ -109,12 +109,12 @@ namespace Flux
         => (System.Globalization.UnicodeCategory)unicodeCategoryMajorMinor;
 
       /// <summary>
-      /// <para>Creates a new pattern string representing the <see cref="UnicodeCategoryMajorMinor"/> and whether <paramref name="unequal"/>.</para>
+      /// <para>Creates a new pattern string representing the <see cref="UnicodeCategoryMajorMinor"/> and whether <paramref name="negate"/>.</para>
       /// </summary>
-      /// <param name="unequal"></param>
+      /// <param name="negate"></param>
       /// <returns></returns>
-      public string ToUnicodePropertyPattern(bool unequal)
-        => $"\\{(unequal ? 'P' : 'p')}{{{unicodeCategoryMajorMinor}}}";
+      public string ToUnicodePropertyPattern(bool negate)
+        => $"\\{(negate ? 'P' : 'p')}{{{unicodeCategoryMajorMinor}}}";
     }
   }
 }

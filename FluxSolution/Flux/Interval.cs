@@ -27,8 +27,8 @@
       /// <returns></returns>
       public static (TNumber MinValue, TNumber MaxValue) NewByUlps(TNumber minValue, TNumber maxValue, int minUlps, int maxUlps)
       {
-        minValue = (minUlps < 0) ? Number.UlpIncrement(minValue, minUlps) : (minUlps > 0) ? Number.UlpDecrement(minValue, minUlps) : minValue;
-        maxValue = (maxUlps < 0) ? Number.UlpDecrement(maxValue, maxUlps) : (maxUlps > 0) ? Number.UlpIncrement(maxValue, maxUlps) : maxValue;
+        minValue = (minUlps < 0) ? Number.UlpOffset(minValue, -minUlps) : (minUlps > 0) ? Number.UlpOffset(minValue, -minUlps) : minValue;
+        maxValue = (maxUlps < 0) ? Number.UlpOffset(maxValue, maxUlps) : (maxUlps > 0) ? Number.UlpOffset(maxValue, maxUlps) : maxValue;
 
         return (minValue, maxValue);
       }

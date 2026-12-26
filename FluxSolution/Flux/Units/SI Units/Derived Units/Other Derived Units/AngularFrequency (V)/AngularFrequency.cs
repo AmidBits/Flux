@@ -10,7 +10,7 @@ namespace Flux.Units
 
     public AngularFrequency(double value, AngularFrequencyUnit unit = AngularFrequencyUnit.RadianPerSecond) => m_value = ConvertFromUnit(unit, value);
 
-    public AngularFrequency(MetricPrefix prefix, double radianPerSecond) => m_value = prefix.ConvertPrefix(radianPerSecond, MetricPrefix.Unprefixed);
+    public AngularFrequency(MetricPrefix prefix, double radianPerSecond) => m_value = prefix.ConvertValue(radianPerSecond, MetricPrefix.Unprefixed);
 
     /// <summary>
     /// <para>Constructs an angular frequency from tangential speed and radius.</para>
@@ -76,7 +76,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_value, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_value, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + AngularFrequencyUnit.RadianPerSecond.GetUnitSymbol();

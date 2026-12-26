@@ -22,7 +22,7 @@ namespace Flux.Units
 
     public Action(double value) => m_jouleSecond = value;
 
-    public Action(MetricPrefix prefix, double jouleSecond) => m_jouleSecond = prefix.ConvertPrefix(jouleSecond, MetricPrefix.Unprefixed);
+    public Action(MetricPrefix prefix, double jouleSecond) => m_jouleSecond = prefix.ConvertValue(jouleSecond, MetricPrefix.Unprefixed);
 
     #region Overloaded operators
 
@@ -58,7 +58,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_jouleSecond, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_jouleSecond, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.Space.ToSpacingString() + prefix.GetMetricPrefixSymbol() + "J s";

@@ -328,64 +328,22 @@ namespace Flux
       /// <exception cref="System.NotImplementedException"></exception>
       public static TNumber Ulp(TNumber value)
       {
-        if (TNumber.IsNaN(value))
-          throw new System.ArithmeticException("NaN has no meaningful ULP.");
-
-        if (TNumber.IsInfinity(value))
-          throw new System.ArithmeticException("Infinity has no meaningful ULP.");
-
-        if (typeof(TNumber) == typeof(decimal))
-        {
-          var tv = decimal.CreateChecked(value);
-          var bits = decimal.GetBits(tv);
-          var scale = (uint)((bits[3] >> 16) & 0xFF);
-          var ulp = Decimal128Extensions.Pow10Reciprocal[scale];
-          return TNumber.CreateChecked(ulp);
-        }
-        else if ((typeof(TNumber) == typeof(double) || (typeof(TNumber) == typeof(System.Runtime.InteropServices.NFloat) && System.Runtime.InteropServices.NFloat.Size == 8)))
-        {
-          var tv = double.CreateChecked(value);
-          var ulp = tv == double.MaxValue ? tv - double.BitDecrement(tv) : double.BitIncrement(tv) - tv;
-          return TNumber.CreateChecked(ulp);
-        }
-        else if ((typeof(TNumber) == typeof(float) || (typeof(TNumber) == typeof(System.Runtime.InteropServices.NFloat) && System.Runtime.InteropServices.NFloat.Size == 4)))
-        {
-          var tv = float.CreateChecked(value);
-          var ulp = tv == float.MaxValue ? tv - float.BitDecrement(tv) : float.BitIncrement(tv) - tv;
-          return TNumber.CreateChecked(ulp);
-        }
-        else if (typeof(TNumber) == typeof(System.Half))
-        {
-          var tv = System.Half.CreateChecked(value);
-          var ulp = tv == System.Half.MaxValue ? tv - System.Half.BitDecrement(tv) : System.Half.BitIncrement(tv) - tv;
-          return TNumber.CreateChecked(ulp);
-        }
-#if NET11_0_OR_GREATER
-        else if (typeof(TNumber) == typeof(System.Numerics.BFloat16))
-        {
-          var tv = System.Numerics.BFloat16.CreateChecked(value);
-          var ulp = tv == System.Numerics.BFloat16.MaxValue ? tv - System.Numerics.BFloat16.BitDecrement(tv) : System.Numerics.BFloat16.BitIncrement(tv) - tv;
-          return TNumber.CreateChecked(ulp);
-        }
-        else if (typeof(TNumber) == typeof(System.Numerics.Decimal32))
-        {
-          var tv = System.Numerics.Decimal32.CreateChecked(value);
-          var ulp = tv == System.Numerics.Decimal32.MaxValue ? tv - System.Numerics.Decimal32.BitDecrement(tv) : System.Numerics.Decimal32.BitIncrement(tv) - tv;
-          return TNumber.CreateChecked(ulp);
-        }
-        else if (typeof(TNumber) == typeof(System.Numerics.Decimal64))
-        {
-          var tv = System.Numerics.Decimal64.CreateChecked(value);
-          var ulp = tv == System.Numerics.Decimal64.MaxValue ? tv - System.Numerics.Decimal64.BitDecrement(tv) : System.Numerics.Decimal64.BitIncrement(tv) - tv;
-          return TNumber.CreateChecked(ulp);
-        }
-        else if (typeof(TNumber) == typeof(System.Numerics.Decimal128))
-        {
-          var tv = System.Numerics.Decimal128.CreateChecked(value);
-          var ulp = tv == System.Numerics.Decimal128.MaxValue ? tv - System.Numerics.Decimal128.BitDecrement(tv) : System.Numerics.Decimal128.BitIncrement(tv) - tv;
-          return TNumber.CreateChecked(ulp);
-        }
-#endif
+        if (NumericTypeInfo<TNumber>.IsSystemDecimal)
+          return TNumber.CreateChecked(DecimalExtensions.Ulp(decimal.CreateChecked(value)));
+        else if (NumericTypeInfo<TNumber>.IsIeeeBinary64)
+          return TNumber.CreateChecked(FloatingPointIeee754.Ulp(double.CreateChecked(value)));
+        else if (NumericTypeInfo<TNumber>.IsIeeeBinary32)
+          return TNumber.CreateChecked(FloatingPointIeee754.Ulp(float.CreateChecked(value)));
+        else if (NumericTypeInfo<TNumber>.IsSystemHalf)
+          return TNumber.CreateChecked(FloatingPointIeee754.Ulp(System.Half.CreateChecked(value)));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsBFloat16)
+          return TNumber.CreateChecked(FloatingPointIeee754.Ulp(System.Numerics.BFloat16.CreateChecked(value)));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal32)
+          return TNumber.CreateChecked(FloatingPointIeee754.Ulp(System.Numerics.Decimal32.CreateChecked(value)));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal64)
+          return TNumber.CreateChecked(FloatingPointIeee754.Ulp(System.Numerics.Decimal64.CreateChecked(value)));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal128)
+          return TNumber.CreateChecked(FloatingPointIeee754.Ulp(System.Numerics.Decimal128.CreateChecked(value)));
         else if (NumericTypeInfo<TNumber>.ImplementsIBinaryInteger)
           return TNumber.One;
         else
@@ -415,81 +373,59 @@ namespace Flux
 
       #endregion
 
-      #region UlpDecrement
+      //#region UlpDecrement
 
-      /// <summary>
-      /// <para>Increments a value by <paramref name="count"/> ULPs.</para>
-      /// </summary>
-      /// <remarks>
-      /// <i>ULP is the spacing between adjacent representable values at the specified value:</i>
-      /// <list type=">">
-      /// <item>For integral types, the ULP is always 1.</item>
-      /// <item>For <see cref="decimal"/>, the ULP depends on the value's scale.</item>
-      /// <item>For IEEE 754 binary floating-point types (e.g. <see langword="double"/>) the ULP corresponds to the traditional "Unit in the Last Place" definition.</item>
-      /// </list>
-      /// </remarks>
-      /// <param name="value"></param>
-      /// <param name="count"></param>
-      /// <returns></returns>
-      /// <exception cref="System.NotImplementedException"></exception>
-      public static TNumber UlpDecrement(TNumber value, long count)
-      {
-        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
+      ///// <summary>
+      ///// <para>Increments a value by <paramref name="count"/> ULPs.</para>
+      ///// </summary>
+      ///// <remarks>
+      ///// <i>ULP is the spacing between adjacent representable values at the specified value:</i>
+      ///// <list type=">">
+      ///// <item>For integral types, the ULP is always 1.</item>
+      ///// <item>For <see cref="decimal"/>, the ULP depends on the value's scale.</item>
+      ///// <item>For IEEE 754 binary floating-point types (e.g. <see langword="double"/>) the ULP corresponds to the traditional "Unit in the Last Place" definition.</item>
+      ///// </list>
+      ///// </remarks>
+      ///// <param name="value"></param>
+      ///// <param name="count"></param>
+      ///// <returns></returns>
+      ///// <exception cref="System.NotImplementedException"></exception>
+      //public static TNumber UlpDecrement(TNumber value, long count)
+      //{
+      //  System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
 
-        checked
-        {
-          if (typeof(TNumber) == typeof(decimal)) // Decrement by ulps * ULP(value).
-            return checked(value - Ulp(value) * TNumber.CreateChecked(count));
-          else if (typeof(TNumber) == typeof(double) || (typeof(TNumber) == typeof(System.Runtime.InteropServices.NFloat) && System.Runtime.InteropServices.NFloat.Size == 8))
-          {
-            var ordered = double.ToOrdered(double.CreateChecked(value));
-            ordered -= (ulong)count;
-            return TNumber.CreateChecked(double.FromOrdered(ordered));
-          }
-          else if (typeof(TNumber) == typeof(float) || (typeof(TNumber) == typeof(System.Runtime.InteropServices.NFloat) && System.Runtime.InteropServices.NFloat.Size == 4))
-          {
-            var ordered = float.ToOrdered(float.CreateChecked(value));
-            ordered -= (ulong)count;
-            return TNumber.CreateChecked(float.FromOrdered(ordered));
-          }
-          else if (typeof(TNumber) == typeof(System.Half))
-          {
-            var ordered = System.Half.ToOrdered(System.Half.CreateChecked(value));
-            ordered -= (ulong)count;
-            return TNumber.CreateChecked(System.Half.FromOrdered(ordered));
-          }
-          else if (NumericTypeInfo<TNumber>.ImplementsIBinaryInteger) // Is integer, decrement by ulps.
-            return value - TNumber.CreateChecked(count);
-          else // Unrecognized type, throw an exception.
-            throw new System.NotImplementedException(typeof(TNumber).Name);
-        }
-      }
+      //  checked
+      //  {
+      //    if (NumericTypeInfo<TNumber>.IsSystemDecimal)
+      //      return TNumber.CreateChecked(DecimalExtensions.UlpOffset(decimal.CreateChecked(value), -count));
+      //    else if (NumericTypeInfo<TNumber>.IsIeeeBinary64)
+      //      return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(double.CreateChecked(value), -count));
+      //    else if (NumericTypeInfo<TNumber>.IsIeeeBinary32)
+      //      return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(float.CreateChecked(value), -count));
+      //    else if (NumericTypeInfo<TNumber>.IsSystemHalf)
+      //      return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(System.Half.CreateChecked(value), -count));
+      //    else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal128)
+      //      return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal128.CreateChecked(value), -count));
+      //    else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal64)
+      //      return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal64.CreateChecked(value), -count));
+      //    else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal32)
+      //      return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal32.CreateChecked(value), -count));
+      //    else if (NumericTypeInfo<TNumber>.ImplementsIBinaryInteger) // Is integer, decrement by ulps.
+      //      return value - TNumber.CreateChecked(count);
+      //    else
+      //      throw new System.NotImplementedException(typeof(TNumber).Name);
+      //  }
+      //}
 
-      /// <summary>
-      /// <para>Increments a value by one ULP.</para>
-      /// </summary>
-      /// <remarks>
-      /// <i>ULP is the spacing between adjacent representable values at the specified value:</i>
-      /// <list type=">">
-      /// <item>For integral types, the ULP is always 1.</item>
-      /// <item>For <see cref="decimal"/>, the ULP depends on the value's scale.</item>
-      /// <item>For IEEE 754 binary floating-point types (e.g. <see langword="double"/>) the ULP corresponds to the traditional "Unit in the Last Place" definition.</item>
-      /// </list>
-      /// </remarks>
-      /// <param name="value"></param>
-      /// <returns></returns>
-      /// <exception cref="System.NotImplementedException"></exception>
-      public static TNumber UlpDecrement(TNumber value) => UlpDecrement(value, 1);
-
-      #endregion
+      //#endregion
 
       #region UlpDistance
 
       /// <summary>
-      /// <para>Returns the distance in adjacent representable values.</para>
+      /// <para>Returns the distance between two values measured in units of adjacent representable values.</para>
       /// <list type="bullet">
       /// <item>For integer types, the result is the absolute difference between the values.</item>
-      /// <item>For decimal, the result is the distance between normalized decimal significands.</item>
+      /// <item>For decimal, the result is measured as the distance between normalized significands after aligning scales.</item>
       /// <item>For IEEE floating-point types, the result is measured in ULPs (Units in the Last Place).</item>
       /// </list>
       /// </summary>
@@ -508,120 +444,100 @@ namespace Flux
       /// <exception cref="System.NotImplementedException"></exception>
       public static System.Numerics.BigInteger UlpDistance(TNumber left, TNumber right)
       {
-        if (TNumber.IsNaN(left) || TNumber.IsNaN(right))
-          throw new System.ArithmeticException("NaN has no meaningful ULP distance.");
+        if (TNumber.IsNaN(left)) throw new System.ArgumentOutOfRangeException(nameof(left));
+        if (TNumber.IsNaN(right)) throw new System.ArgumentOutOfRangeException(nameof(right));
 
         if (left == right)
           return System.Numerics.BigInteger.Zero;
 
-        System.Numerics.BigInteger leftOrdered, rightOrdered;
-
-        if (typeof(TNumber) == typeof(decimal))
-        {
-          var (_, leftScale, leftSignificand) = decimal.ExtractDecimalFields(decimal.CreateChecked(left));
-          var (_, rightScale, rightSignificand) = decimal.ExtractDecimalFields(decimal.CreateChecked(right));
-          var scale = int.Max(leftScale, rightScale);
-          leftOrdered = leftSignificand * System.Numerics.BigInteger.Pow10(scale - leftScale);
-          rightOrdered = rightSignificand * System.Numerics.BigInteger.Pow10(scale - rightScale);
-        }
-        else if (typeof(TNumber) == typeof(double) || (typeof(TNumber) == typeof(System.Runtime.InteropServices.NFloat) && System.Runtime.InteropServices.NFloat.Size == 8))
-        {
-          leftOrdered = System.BitConverter.DoubleToInt64Bits(double.CreateChecked(left));
-          rightOrdered = System.BitConverter.DoubleToInt64Bits(double.CreateChecked(right));
-          if (leftOrdered < 0) leftOrdered = (System.Numerics.BigInteger)long.MinValue - leftOrdered;
-          if (rightOrdered < 0) rightOrdered = (System.Numerics.BigInteger)long.MinValue - rightOrdered;
-        }
-        else if (typeof(TNumber) == typeof(float) || (typeof(TNumber) == typeof(System.Runtime.InteropServices.NFloat) && System.Runtime.InteropServices.NFloat.Size == 4))
-        {
-          leftOrdered = System.BitConverter.SingleToInt32Bits(float.CreateChecked(left));
-          rightOrdered = System.BitConverter.SingleToInt32Bits(float.CreateChecked(right));
-          if (leftOrdered < 0) leftOrdered = (System.Numerics.BigInteger)int.MinValue - leftOrdered;
-          if (rightOrdered < 0) rightOrdered = (System.Numerics.BigInteger)int.MinValue - rightOrdered;
-        }
-        else if (typeof(TNumber) == typeof(System.Half))
-        {
-          leftOrdered = System.BitConverter.HalfToInt16Bits(System.Half.CreateChecked(left));
-          rightOrdered = System.BitConverter.HalfToInt16Bits(System.Half.CreateChecked(right));
-          if (leftOrdered < 0) leftOrdered = (System.Numerics.BigInteger)short.MinValue - leftOrdered;
-          if (rightOrdered < 0) rightOrdered = (System.Numerics.BigInteger)short.MinValue - rightOrdered;
-        }
+        if (NumericTypeInfo<TNumber>.IsSystemDecimal)
+          return decimal.UlpDistance(decimal.CreateChecked(left), decimal.CreateChecked(right));
+        else if (NumericTypeInfo<TNumber>.IsIeeeBinary64)
+          return BinaryFloatingPointIeee754.UlpDistance(double.CreateChecked(left), double.CreateChecked(right));
+        else if (NumericTypeInfo<TNumber>.IsIeeeBinary32)
+          return BinaryFloatingPointIeee754.UlpDistance(float.CreateChecked(left), float.CreateChecked(right));
+        else if (NumericTypeInfo<TNumber>.IsSystemHalf)
+          return BinaryFloatingPointIeee754.UlpDistance(System.Half.CreateChecked(left), System.Half.CreateChecked(right));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal128)
+          return DecimalFloatingPointIeee754.UlpDistance(System.Numerics.Decimal128.CreateChecked(left), System.Numerics.Decimal128.CreateChecked(right));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal64)
+          return DecimalFloatingPointIeee754.UlpDistance(System.Numerics.Decimal64.CreateChecked(left), System.Numerics.Decimal64.CreateChecked(right));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal32)
+          return DecimalFloatingPointIeee754.UlpDistance(System.Numerics.Decimal32.CreateChecked(left), System.Numerics.Decimal32.CreateChecked(right));
         else if (NumericTypeInfo<TNumber>.ImplementsIBinaryInteger)
-        {
-          leftOrdered = System.Numerics.BigInteger.CreateChecked(left);
-          rightOrdered = System.Numerics.BigInteger.CreateChecked(right);
-        }
-        else throw new System.NotImplementedException(typeof(TNumber).Name);
-
-        return System.Numerics.BigInteger.Abs(leftOrdered - rightOrdered);
+          return System.Numerics.BigInteger.Abs(System.Numerics.BigInteger.CreateChecked(left) - System.Numerics.BigInteger.CreateChecked(right));
+        else
+          throw new System.NotImplementedException(typeof(TNumber).Name);
       }
 
       #endregion
 
-      #region UlpIncrement
+      //#region UlpIncrement
 
-      /// <summary>
-      /// <para>Increments a value by <paramref name="count"/> ULPs.</para>
-      /// </summary>
-      /// <remarks>
-      /// <i>ULP is the spacing between adjacent representable values at the specified value:</i>
-      /// <list type=">">
-      /// <item>For integral types, the ULP is always 1.</item>
-      /// <item>For <see cref="decimal"/>, the ULP depends on the value's scale.</item>
-      /// <item>For IEEE 754 binary floating-point types (e.g. <see langword="double"/>) the ULP corresponds to the traditional "Unit in the Last Place" definition.</item>
-      /// </list>
-      /// </remarks>
-      /// <param name="value"></param>
-      /// <param name="count"></param>
-      /// <returns></returns>
-      /// <exception cref="System.NotImplementedException"></exception>
-      public static TNumber UlpIncrement(TNumber value, long count)
+      ///// <summary>
+      ///// <para>Increments a value by <paramref name="count"/> ULPs.</para>
+      ///// </summary>
+      ///// <remarks>
+      ///// <i>ULP is the spacing between adjacent representable values at the specified value:</i>
+      ///// <list type=">">
+      ///// <item>For integral types, the ULP is always 1.</item>
+      ///// <item>For <see cref="decimal"/>, the ULP depends on the value's scale.</item>
+      ///// <item>For IEEE 754 binary floating-point types (e.g. <see langword="double"/>) the ULP corresponds to the traditional "Unit in the Last Place" definition.</item>
+      ///// </list>
+      ///// </remarks>
+      ///// <param name="value"></param>
+      ///// <param name="count"></param>
+      ///// <returns></returns>
+      ///// <exception cref="System.NotImplementedException"></exception>
+      //public static TNumber UlpIncrement(TNumber value, long count)
+      //{
+      //  System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
+
+      //  if (NumericTypeInfo<TNumber>.IsSystemDecimal) // Increment by ulps * ULP(value).
+      //    return TNumber.CreateChecked(DecimalExtensions.UlpOffset(decimal.CreateChecked(value), count));
+      //  else if (NumericTypeInfo<TNumber>.IsIeeeBinary64)
+      //    return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(double.CreateChecked(value), count));
+      //  else if (NumericTypeInfo<TNumber>.IsIeeeBinary32)
+      //    return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(float.CreateChecked(value), count));
+      //  else if (NumericTypeInfo<TNumber>.IsSystemHalf)
+      //    return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(System.Half.CreateChecked(value), count));
+      //  else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal128)
+      //    return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal128.CreateChecked(value), count));
+      //  else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal64)
+      //    return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal64.CreateChecked(value), count));
+      //  else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal32)
+      //    return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal32.CreateChecked(value), count));
+      //  else if (NumericTypeInfo<TNumber>.ImplementsIBinaryInteger) // Is integer, increment by ulps.
+      //    return value + TNumber.CreateChecked(count);
+      //  else
+      //    throw new System.NotImplementedException(typeof(TNumber).Name);
+      //}
+
+      //#endregion
+
+      #region UlpOffset
+
+      public static TNumber UlpOffset(TNumber value, long count)
       {
-        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
-
-        checked
-        {
-          if (typeof(TNumber) == typeof(decimal)) // Increment by ulps * ULP(value).
-            return value + Ulp(value) * TNumber.CreateChecked(count);
-          else if (typeof(TNumber) == typeof(double) || (typeof(TNumber) == typeof(System.Runtime.InteropServices.NFloat) && System.Runtime.InteropServices.NFloat.Size == 8))
-          {
-            var ordered = double.ToOrdered(double.CreateChecked(value));
-            ordered += (ulong)count;
-            return TNumber.CreateChecked(double.FromOrdered(ordered));
-          }
-          else if (typeof(TNumber) == typeof(float) || (typeof(TNumber) == typeof(System.Runtime.InteropServices.NFloat) && System.Runtime.InteropServices.NFloat.Size == 4))
-          {
-            var ordered = float.ToOrdered(float.CreateChecked(value));
-            ordered += (ulong)count;
-            return TNumber.CreateChecked(float.FromOrdered(ordered));
-          }
-          else if (typeof(TNumber) == typeof(System.Half))
-          {
-            var ordered = System.Half.ToOrdered(System.Half.CreateChecked(value));
-            ordered += (ulong)count;
-            return TNumber.CreateChecked(System.Half.FromOrdered(ordered));
-          }
-          else if (NumericTypeInfo<TNumber>.ImplementsIBinaryInteger) // Is integer, increment by ulps.
-            return value + TNumber.CreateChecked(count);
-          else // Unrecognized type, throw an exception.
-            throw new System.NotImplementedException(typeof(TNumber).Name);
-        }
+        if (NumericTypeInfo<TNumber>.IsSystemDecimal) // Increment by ulps * ULP(value).
+          return TNumber.CreateChecked(DecimalExtensions.UlpOffset(decimal.CreateChecked(value), count));
+        else if (NumericTypeInfo<TNumber>.IsIeeeBinary64)
+          return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(double.CreateChecked(value), count));
+        else if (NumericTypeInfo<TNumber>.IsIeeeBinary32)
+          return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(float.CreateChecked(value), count));
+        else if (NumericTypeInfo<TNumber>.IsSystemHalf)
+          return TNumber.CreateChecked(BinaryFloatingPointIeee754.UlpOffset(System.Half.CreateChecked(value), count));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal128)
+          return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal128.CreateChecked(value), count));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal64)
+          return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal64.CreateChecked(value), count));
+        else if (NumericTypeInfo<TNumber>.IsSystemNumericsDecimal32)
+          return TNumber.CreateChecked(DecimalFloatingPointIeee754.UlpOffset(System.Numerics.Decimal32.CreateChecked(value), count));
+        else if (NumericTypeInfo<TNumber>.ImplementsIBinaryInteger) // Is integer, increment by ulps.
+          return checked(count >= 0 ? value + TNumber.CreateChecked(count) : value - TNumber.CreateChecked(count));
+        else
+          throw new System.NotImplementedException(typeof(TNumber).Name);
       }
-
-      /// <summary>
-      /// <para>Increments a value by one ULP.</para>
-      /// </summary>
-      /// <remarks>
-      /// <i>ULP is the spacing between adjacent representable values at the specified value:</i>
-      /// <list type=">">
-      /// <item>For integral types, the ULP is always 1.</item>
-      /// <item>For <see cref="decimal"/>, the ULP depends on the value's scale.</item>
-      /// <item>For IEEE 754 binary floating-point types (e.g. <see langword="double"/>) the ULP corresponds to the traditional "Unit in the Last Place" definition.</item>
-      /// </list>
-      /// </remarks>
-      /// <param name="value"></param>
-      /// <returns></returns>
-      /// <exception cref="System.NotImplementedException"></exception>
-      public static TNumber UlpIncrement(TNumber value) => UlpIncrement(value, 1);
 
       #endregion
     }

@@ -32,7 +32,7 @@ namespace Flux.Units
     /// </summary>
     /// <param name="candela"></param>
     /// <param name="prefix"></param>
-    public LuminousIntensity(MetricPrefix prefix, double candela) => m_candela = prefix.ConvertPrefix(candela, MetricPrefix.Unprefixed);
+    public LuminousIntensity(MetricPrefix prefix, double candela) => m_candela = prefix.ConvertValue(candela, MetricPrefix.Unprefixed);
 
     #region Static methods
     #endregion // Static methods
@@ -83,7 +83,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_candela, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_candela, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(LuminousIntensityUnit.Candela);

@@ -1,50 +1,43 @@
-﻿using System.Collections.Frozen;
-
-namespace Flux
+﻿namespace Flux
 {
   public static partial class CultureInfoExtensions
   {
     #region Consonants & Vowels
 
     /// <summary>
-    /// <para>Basic latin consonants with 21 letters <c>[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]</c>, which includes <c>[yY]</c>.</para>
-    /// </summary>
-    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_basicLatinConsonantsWithY = "bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ".EnumerateRunes().ToFrozenSet();
-
-    /// <summary>
     /// <para>Basic latin consonants with 20 letters <c>[bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ]</c>, which excludes <c>[yY]</c>.</para>
     /// </summary>
-    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_basicLatinConsonantsWithoutY = "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ".EnumerateRunes().ToFrozenSet();
+    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_basicLatinConsonantsExcludingY = "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ".EnumerateRunes().ToFrozenSet();
 
     /// <summary>
-    /// <para>Basic latin vowels with 6 letters <c>[aeiouyAEIOUY]</c>.</para>
+    /// <para>Basic latin letter <c>[yY]</c>.</para>
     /// </summary>
-    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_basicLatinVowelsWithY = "aeiouyAEIOUY".EnumerateRunes().ToFrozenSet();
+    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_basicLatinLetterY = "yY".EnumerateRunes().ToFrozenSet();
 
     /// <summary>
     /// <para>Basic latin vowels with 5 letters <c>[aeiouAEIOU]</c>.</para>
     /// </summary>
-    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_basicLatinVowelsWithoutY = "aeiouAEIOU".EnumerateRunes().ToFrozenSet();
+    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_basicLatinVowelsExcludingY = "aeiouAEIOU".EnumerateRunes().ToFrozenSet();
 
     /// <summary>
     /// <para>The German consonants has 20 basic latin letters <c>[bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ]</c> and 1 additional letter <c>[ßẞ]</c>.</para>
     /// </summary>
-    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_deConsonants = "bcdfghjklmnpqrstvwxzßBCDFGHJKLMNPQRSTVWXZẞ".EnumerateRunes().ToFrozenSet();
+    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_deIncludedConsonants = "ßẞ".EnumerateRunes().ToFrozenSet();
 
     /// <summary>
-    /// <para>The German vowels has 6 basic latin letters <c>[aeiouyAEIOUY]</c> and 3 additional letters <c>[äöüÄÖÜ]</c>.</para>
+    /// <para>The German vowels has 6 basic latin letters <c>[aeiouyAEIOUY]</c> and 3 additional letters <c>[äöüÄÖÜ]</c>. This is a collection of those 3 letters.</para>
     /// </summary>
-    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_deVowels = "aeiouyäöüAEIOUYÄÖÜ".EnumerateRunes().ToFrozenSet();
+    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_deIncludedVowels = "äöüÄÖÜ".EnumerateRunes().ToFrozenSet();
 
     /// <summary>
-    /// <para>The Italian consonants contains only 16 basic latin letters <c>[bcdfghlmnpqrstvzBCDFGHLMNPQRSTVZ]</c>, because it lacks 5 of the the basic latin letters <c>[jkwxyJKWXY]</c>.</para>
+    /// <para>The Italian consonants contains only 16 basic latin letters <c>[bcdfghlmnpqrstvzBCDFGHLMNPQRSTVZ]</c>, because it lacks 5 of the the basic latin letters <c>[jkwxyJKWXY]</c>. This is a collection of those 5 latin letters.</para>
     /// </summary>
-    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_itConsonants = "bcdfghlmnpqrstvzBCDFGHLMNPQRSTVZ".EnumerateRunes().ToFrozenSet();
+    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_itExcludedConsonants = "jkwxyJKWXY".EnumerateRunes().ToFrozenSet();
 
     /// <summary>
-    /// <para>The Swedish vowels has 6 basic latin letters <c>[aeiouyAEIOUY]</c> and 3 additional letters <c>[åäöÅÄÖ]</c>.</para>
+    /// <para>The Swedish vowels has 6 basic latin letters <c>[aeiouyAEIOUY]</c> and 3 additional letters <c>[åäöÅÄÖ]</c>. This is a collection of those 3 letters.</para>
     /// </summary>
-    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_seVowels = "aeiouyåäöAEIOUYÅÄÖ".EnumerateRunes().ToFrozenSet();
+    private static readonly System.Collections.Frozen.FrozenSet<System.Text.Rune> m_seIncludedVowels = "åäöÅÄÖ".EnumerateRunes().ToFrozenSet();
 
     #endregion
 
@@ -139,48 +132,82 @@ namespace Flux
     {
       #region Consonants & Vowels
 
-      /// <summary>
-      /// <para>Gets the consonants of the <see cref="System.Globalization.CultureInfo"/>.</para>
-      /// </summary>
-      /// <param name="source"></param>
-      /// <returns></returns>
-      /// <exception cref="System.NotImplementedException"></exception>
-      public System.Collections.Generic.IReadOnlySet<System.Text.Rune> GetConsonants()
+      ///// <summary>
+      ///// <para>Gets the consonants of the <see cref="System.Globalization.CultureInfo"/>.</para>
+      ///// </summary>
+      ///// <param name="source"></param>
+      ///// <returns></returns>
+      ///// <exception cref="System.NotImplementedException"></exception>
+      //public System.Collections.Generic.IReadOnlySet<System.Text.Rune> GetConsonants()
+      //{
+      //  source ??= System.Globalization.CultureInfo.CurrentCulture;
+
+      //  return source.TwoLetterISOLanguageName switch
+      //  {
+      //    "iv" => m_basicLatinConsonantsWithY,
+      //    "en" => m_basicLatinConsonantsWithY,
+      //    "es" => m_basicLatinConsonantsWithY,
+      //    "fr" => m_basicLatinConsonantsWithoutY,
+      //    "de" => m_deConsonants,
+      //    "it" => m_itConsonants,
+      //    "se" => m_basicLatinConsonantsWithoutY,
+      //    _ => throw new System.NotImplementedException(nameof(source))
+      //  };
+      //}
+
+      public bool IsConsonant(System.Text.Rune rune)
       {
         source ??= System.Globalization.CultureInfo.CurrentCulture;
 
         return source.TwoLetterISOLanguageName switch
         {
-          "iv" => m_basicLatinConsonantsWithY,
-          "en" => m_basicLatinConsonantsWithY,
-          "es" => m_basicLatinConsonantsWithY,
-          "fr" => m_basicLatinConsonantsWithoutY,
-          "de" => m_deConsonants,
-          "it" => m_itConsonants,
-          "se" => m_basicLatinConsonantsWithoutY,
+          "iv" => m_basicLatinConsonantsExcludingY.Contains(rune) || m_basicLatinLetterY.Contains(rune),
+          "en" => m_basicLatinConsonantsExcludingY.Contains(rune) || m_basicLatinLetterY.Contains(rune),
+          "es" => m_basicLatinConsonantsExcludingY.Contains(rune) || m_basicLatinLetterY.Contains(rune),
+          "fr" => m_basicLatinConsonantsExcludingY.Contains(rune),
+          "de" => m_basicLatinConsonantsExcludingY.Contains(rune) || m_deIncludedConsonants.Contains(rune),
+          "it" => !m_itExcludedConsonants.Contains(rune) && m_basicLatinConsonantsExcludingY.Contains(rune),
+          "se" => m_basicLatinConsonantsExcludingY.Contains(rune),
           _ => throw new System.NotImplementedException(nameof(source))
         };
       }
 
-      /// <summary>
-      /// <para>Gets the vowels of the <see cref="System.Globalization.CultureInfo"/>.</para>
-      /// </summary>
-      /// <param name="source"></param>
-      /// <param name="culture">If null, then <see cref="System.Globalization.CultureInfo.CurrentCulture"/></param>
-      /// <returns></returns>
-      public System.Collections.Generic.IReadOnlySet<System.Text.Rune> GetVowels()
+      ///// <summary>
+      ///// <para>Gets the vowels of the <see cref="System.Globalization.CultureInfo"/>.</para>
+      ///// </summary>
+      ///// <param name="source"></param>
+      ///// <param name="culture">If null, then <see cref="System.Globalization.CultureInfo.CurrentCulture"/></param>
+      ///// <returns></returns>
+      //public System.Collections.Generic.IReadOnlySet<System.Text.Rune> GetVowels()
+      //{
+      //  source ??= System.Globalization.CultureInfo.CurrentCulture;
+
+      //  return source.TwoLetterISOLanguageName switch
+      //  {
+      //    "iv" => m_basicLatinVowelsWithY,
+      //    "en" => m_basicLatinVowelsWithY,
+      //    "es" => m_basicLatinVowelsWithoutY,
+      //    "fr" => m_basicLatinVowelsWithY,
+      //    "de" => m_deVowels,
+      //    "it" => m_basicLatinVowelsWithoutY,
+      //    "se" => m_seVowels,
+      //    _ => throw new System.NotImplementedException(nameof(source))
+      //  };
+      //}
+
+      public bool IsVowel(System.Text.Rune rune)
       {
         source ??= System.Globalization.CultureInfo.CurrentCulture;
 
         return source.TwoLetterISOLanguageName switch
         {
-          "iv" => m_basicLatinVowelsWithY,
-          "en" => m_basicLatinVowelsWithY,
-          "es" => m_basicLatinVowelsWithoutY,
-          "fr" => m_basicLatinVowelsWithY,
-          "de" => m_deVowels,
-          "it" => m_basicLatinVowelsWithoutY,
-          "se" => m_seVowels,
+          "iv" => m_basicLatinVowelsExcludingY.Contains(rune) || m_basicLatinLetterY.Contains(rune),
+          "en" => m_basicLatinVowelsExcludingY.Contains(rune) || m_basicLatinLetterY.Contains(rune),
+          "es" => m_basicLatinVowelsExcludingY.Contains(rune),
+          "fr" => m_basicLatinVowelsExcludingY.Contains(rune) || m_basicLatinLetterY.Contains(rune),
+          "de" => m_basicLatinVowelsExcludingY.Contains(rune) || m_basicLatinLetterY.Contains(rune) || m_deIncludedVowels.Contains(rune),
+          "it" => m_basicLatinVowelsExcludingY.Contains(rune),
+          "se" => m_basicLatinVowelsExcludingY.Contains(rune) || m_basicLatinLetterY.Contains(rune) || m_seIncludedVowels.Contains(rune),
           _ => throw new System.NotImplementedException(nameof(source))
         };
       }

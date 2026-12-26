@@ -8,6 +8,10 @@ namespace Flux
 
     extension(System.UInt64)
     {
+      [CLSCompliant(false)]
+      public static ulong AbsDifference(ulong left, ulong right)
+        => left >= right ? left - right : right - left;
+
       #region BitSwaps
 
       /// <summary>

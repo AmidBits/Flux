@@ -61,7 +61,7 @@ namespace Flux.Units
     /// <remarks>Mass is the only </remarks>
     /// <param name="gram"></param>
     /// <param name="prefix"></param>
-    public Mass(MetricPrefix prefix, double gram) => m_kilogram = prefix.ConvertPrefix(gram, MetricPrefix.Kilo);
+    public Mass(MetricPrefix prefix, double gram) => m_kilogram = prefix.ConvertValue(gram, MetricPrefix.Kilo);
 
     public Mass(Force force, Acceleration acceleration) => m_kilogram = force.Value / acceleration.Value;
 
@@ -107,7 +107,7 @@ namespace Flux.Units
     #region ISiUnitValueQuantifiable<>
 
     public double GetSiUnitValue(MetricPrefix prefix)
-      => MetricPrefix.Kilo.ConvertPrefix(m_kilogram, prefix);
+      => MetricPrefix.Kilo.ConvertValue(m_kilogram, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(MassUnit.Gram);

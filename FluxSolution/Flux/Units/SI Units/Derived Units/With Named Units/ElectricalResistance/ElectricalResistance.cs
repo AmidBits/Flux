@@ -18,7 +18,7 @@ namespace Flux.Units
 
     public ElectricalResistance(double value, ElectricalResistanceUnit unit = ElectricalResistanceUnit.Ohm) => m_ohm = ConvertFromUnit(unit, value);
 
-    public ElectricalResistance(MetricPrefix prefix, double ohm) => m_ohm = prefix.ConvertPrefix(ohm, MetricPrefix.Unprefixed);
+    public ElectricalResistance(MetricPrefix prefix, double ohm) => m_ohm = prefix.ConvertValue(ohm, MetricPrefix.Unprefixed);
 
     public ElectricalConductance ToElectricalConductance() => new(1 / m_ohm);
 
@@ -88,7 +88,7 @@ namespace Flux.Units
 
     public static string GetSiUnitSymbol(MetricPrefix prefix, bool preferUnicode) => prefix.GetMetricPrefixSymbol(preferUnicode) + ElectricalResistanceUnit.Ohm.GetUnitSymbol(preferUnicode);
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_ohm, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_ohm, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + ElectricalResistanceUnit.Ohm.GetUnitSymbol();

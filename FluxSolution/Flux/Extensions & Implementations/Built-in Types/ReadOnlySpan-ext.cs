@@ -873,14 +873,14 @@
       /// <para>Locate the index, item and value of both the largest element that is less-than(-or-equal) and the smallest element that is greater-than(-or-equal) to the singleton set {<paramref name="referenceValue"/>} (set S) identified by the <paramref name="valueSelector"/> (in set P). Uses the specified comparer (null for default).</para>
       /// <see href="https://en.wikipedia.org/wiki/Infimum_and_supremum"/>
       /// </summary>
-      /// <remarks>By definition of infimum and supremum, the proper function is supposed to return both the less-than-or-equal and greater-than-or-equal, but this version makes the (-or-equal) optional via the <paramref name="proper"/> parameter. Also, infimum and supremum are positive constructs, so to accomodate negatives we return as toward-zero and away-from-zero for clarity.</remarks>
+      /// <remarks>By definition of infimum and supremum, the proper function is supposed to return both the less-than-or-equal and greater-than-or-equal, but this version makes the (-or-equal) optional via the <paramref name="strict"/> parameter. Also, infimum and supremum are positive constructs, so to accomodate negatives we return as toward-zero and away-from-zero for clarity.</remarks>
       /// <typeparam name="TValue"></typeparam>
       /// <param name="referenceValue"></param>
       /// <param name="valueSelector"></param>
-      /// <param name="proper"></param>
+      /// <param name="strict"></param>
       /// <param name="comparer">If null, then <see cref="System.Collections.Generic.Comparer{T}.Default"/> is used.</param>
       /// <returns></returns>
-      public (T? InfimumElement, int InfimumIndex, TValue InfimumValue, T? SupremumElement, int SupremumIndex, TValue SupremumValue) InfimumSupremum<TValue>(TValue referenceValue, System.Func<T, TValue> valueSelector, bool proper, System.Collections.Generic.IComparer<TValue>? comparer = null)
+      public (T? InfimumElement, int InfimumIndex, TValue InfimumValue, T? SupremumElement, int SupremumIndex, TValue SupremumValue) InfimumSupremum<TValue>(TValue referenceValue, System.Func<T, TValue> valueSelector, bool strict, System.Collections.Generic.IComparer<TValue>? comparer = null)
       {
         System.ArgumentNullException.ThrowIfNull(valueSelector);
 
@@ -902,14 +902,14 @@
 
           var cmp = comparer.Compare(value, referenceValue);
 
-          if ((!proper ? cmp <= 0 : cmp < 0) && (infimumIndex < 0 || comparer.Compare(value, infimumValue) > 0))
+          if ((!strict ? cmp <= 0 : cmp < 0) && (infimumIndex < 0 || comparer.Compare(value, infimumValue) > 0))
           {
             infimumElement = element;
             infimumIndex = index;
             infimumValue = value;
           }
 
-          if ((!proper ? cmp >= 0 : cmp > 0) && (supremumIndex < 0 || comparer.Compare(value, supremumValue) < 0))
+          if ((!strict ? cmp >= 0 : cmp > 0) && (supremumIndex < 0 || comparer.Compare(value, supremumValue) < 0))
           {
             supremumElement = element;
             supremumIndex = index;
@@ -3425,7 +3425,7 @@
         System.ArgumentOutOfRangeException.ThrowIfNegative(index);
         System.ArgumentOutOfRangeException.ThrowIfGreaterThan(index, source.Length * 8); // Cannot start beyond the source bits.
         System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count); // Must read something.
-        System.ArgumentOutOfRangeException.ThrowIfGreaterThan(count, NumericTypeInfo<TInteger>.BitCount ?? throw new System.InvalidOperationException()); // Cannot write beyond target (buffer) bits.
+        System.ArgumentOutOfRangeException.ThrowIfGreaterThan(count, NumericTypeInfo<TInteger>.BitWidth ?? throw new System.InvalidOperationException()); // Cannot write beyond target (buffer) bits.
         System.ArgumentOutOfRangeException.ThrowIfGreaterThan(index + count, source.Length * 8); // Cannot read beyond the source bits.
 
         var (byteIndex, bitOffset) = int.DivRem(index, 8);
@@ -3497,75 +3497,60 @@
 
       #endregion
 
-      #region EnumerateCsUnicodeLiteral
+      #region EnumerateCsharpUnicodeLiterals
 
-      public System.Collections.Generic.List<(System.Range, System.Text.Rune)> EnumerateCsUnicodeLiteral(bool reverse)
+      public System.Collections.Generic.List<(System.Range, System.Text.Rune)> EnumerateCsharpUnicodeLiterals(bool reverse)
       {
         var list = new System.Collections.Generic.List<(System.Range, System.Text.Rune)>();
 
         var evm = new System.Text.RegularExpressions.Regex($"{RegexCsUnicodeLiteralUtf16()}|{RegexCsUnicodeLiteralUtf32()}|{RegexCsUnicodeLiteralVariableHex()}").EnumerateMatches(source);
 
         foreach (var vm in evm)
-        {
-          var index = vm.Index;
-          var length = vm.Length;
+          if (System.Range.FromOffsetAndLength(vm.Index, vm.Length) is var range && source[range].TryParseCsharpUnicodeLiteral(out var rune))
+            list.Add((range, rune));
 
-          list.Add((System.Range.FromOffsetAndLength(index, length), new System.Text.Rune(int.Parse(source.Slice(index + 2, length - 2), System.Globalization.NumberStyles.HexNumber))));
-        }
-
-        if (reverse) list.Reverse();
+        if (reverse)
+          list.Reverse();
 
         return list;
       }
 
       #endregion
 
-      #region EnumerateMlNumericCharacterReference
+      #region EnumerateNumericMarkupCharacterReferences
 
-      public System.Collections.Generic.List<(System.Range, System.Text.Rune)> EnumerateMlNumericCharacterReference(bool reverse)
+      public System.Collections.Generic.List<(System.Range, System.Text.Rune)> EnumerateNumericMarkupCharacterReferences(bool reverse)
       {
         var list = new System.Collections.Generic.List<(System.Range, System.Text.Rune)>();
 
         var evm = new System.Text.RegularExpressions.Regex($"{RegexMarkupDecimalNumericCharacterReference()}|{RegexMarkupHexNumericCharacterReference()}", System.Text.RegularExpressions.RegexOptions.Compiled).EnumerateMatches(source);
 
         foreach (var vm in evm)
-        {
-          var index = vm.Index;
-          var length = vm.Length;
+          if (System.Range.FromOffsetAndLength(vm.Index, vm.Length) is var range && source[range].TryParseNumericMarkupCharacterReference(out var rune, out var _))
+            list.Add((range, rune));
 
-          var range = System.Range.FromOffsetAndLength(index, length);
-
-          var value = (source[index + 2] == 'x')
-            ? int.Parse(source.Slice(index + 3, length - 4), System.Globalization.NumberStyles.HexNumber)
-            : int.Parse(source.Slice(index + 2, length - 3), System.Globalization.NumberStyles.Integer);
-
-          list.Add((range, new System.Text.Rune(value)));
-        }
-
-        if (reverse) list.Reverse();
+        if (reverse)
+          list.Reverse();
 
         return list;
       }
 
       #endregion
 
-      #region EnumerateUnicodeUnotation
+      #region EnumerateUnicodeUnotations
 
-      public System.Collections.Generic.List<(System.Range Range, System.Text.Rune Rune)> EnumerateUnicodeUnotation(bool reverse)
+      public System.Collections.Generic.List<(System.Range Range, System.Text.Rune Rune)> EnumerateUnicodeUnotations(bool reverse)
       {
         var list = new System.Collections.Generic.List<(System.Range, System.Text.Rune)>();
 
         var evm = RegexUnicodeUnotation().EnumerateMatches(source);
 
         foreach (var vm in evm)
-        {
-          var index = vm.Index;
-          var length = vm.Length;
+          if (System.Range.FromOffsetAndLength(vm.Index, vm.Length) is var range && source[range].TryParseUnicodeUnotation(out var rune))
+            list.Add((range, rune));
 
-          list.Add((System.Range.FromOffsetAndLength(index, length), new System.Text.Rune(int.Parse(source.Slice(index + 2, length - 2), System.Globalization.NumberStyles.HexNumber))));
-        }
-
-        if (reverse) list.Reverse();
+        if (reverse)
+          list.Reverse();
 
         return list;
       }
@@ -3940,6 +3925,98 @@
 
       #endregion
 
+      #region TryParseCsharpUnicodeLiteral
+
+      /// <summary>
+      /// <para>The three formats are supported, e.g. "<c><![CDATA[\u00A9]]></c>", "<c><![CDATA[\U000000A9]]></c>" or "<c><![CDATA[\x0000A9]]></c>".</para>
+      /// </summary>
+      /// <param name="rune"></param>
+      /// <returns></returns>
+      public bool TryParseCsharpUnicodeLiteral(out System.Text.Rune rune)
+      {
+        if (source.Length > 2 && (source.StartsWith("\\u") || source.StartsWith("\\U") || source.StartsWith("\\x"))
+          && int.TryParse(source[2..], System.Globalization.NumberStyles.HexNumber, null, out int value)
+          && System.Text.Rune.IsValid(value)
+        )
+        {
+          rune = new System.Text.Rune(value);
+          return true;
+        }
+
+        rune = default;
+        return false;
+      }
+
+      #endregion
+
+      #region TryParseNumericMarkupCharacterReference
+
+      /// <summary>
+      /// <para>The two numeric formats are supported, e.g. decimal "<c><![CDATA[&#169;]]></c>" or hexadecimal "<c><![CDATA[&#x00A9;]]></c>". Named character references are not supported.</para>
+      /// </summary>
+      /// <param name="rune"></param>
+      /// <param name="isHex"></param>
+      /// <returns></returns>
+      public bool TryParseNumericMarkupCharacterReference(out System.Text.Rune rune, out bool isHex)
+      {
+        if (source.Length > 3 && source.StartsWith("&#") && source.EndsWith(";")
+          && (isHex = source[2] == 'x') && (!isHex || source.Length > 4) // If hex, re-check length > 4 (since the extra character).
+          && int.TryParse(source[(isHex ? 3 : 2)..^1], isHex ? System.Globalization.NumberStyles.HexNumber : System.Globalization.NumberStyles.Integer, null, out int value)
+          && System.Text.Rune.IsValid(value)
+        )
+        {
+          rune = new System.Text.Rune(value);
+          return true;
+        }
+
+        isHex = false;
+        rune = default;
+        return false;
+      }
+
+      #endregion
+
+      #region TryParseUnicodeUnotation
+
+      /// <summary>
+      /// <para>The Unicode U-notation format is supported, e.g. "<c><![CDATA[U+00A9]]></c>".</para>
+      /// </summary>
+      /// <param name="rune"></param>
+      /// <returns></returns>
+      public bool TryParseUnicodeUnotation(out System.Text.Rune rune)
+      {
+        if (source.Length > 2 && source.StartsWith("U+")
+          && int.TryParse(source[2..], System.Globalization.NumberStyles.HexNumber, null, out int value)
+          && System.Text.Rune.IsValid(value))
+        {
+          rune = new System.Text.Rune(value);
+          return true;
+        }
+
+        rune = default;
+        return false;
+      }
+
+      #endregion
+
+      #region TryParseUriPercentEncoding
+
+      /// <summary>
+      /// <para>A single URI percent-encoding format is supported, e.g. "<c><![CDATA[%41]]></c>".</para>
+      /// </summary>
+      /// <param name="value"></param>
+      /// <returns></returns>
+      public bool TryParseUriPercentEncoding(out byte value)
+      {
+        if (source.Length == 3 && source.StartsWith("%"))
+          return byte.TryParse(source[1..], System.Globalization.NumberStyles.HexNumber, null, out value);
+
+        value = default;
+        return false;
+      }
+
+      #endregion
+
       #region UtfSequenceLength
 
       /// <summary>
@@ -3986,7 +4063,7 @@
         var byteSpan = (stackalloc byte[source.Length / 3]);
         var runeSpan = (stackalloc System.Text.Rune[byteSpan.Length]);
 
-        var evm = RegexUriPercentEncodings().EnumerateMatches(source); // Enumerated in REVERSE ORDER to avoid unnecessary allocations.
+        var evm = RegexUriPercentEncodings().EnumerateMatches(source); // Enumerated in RIGHT-TO-LEFT to avoid unnecessary allocations.
 
         foreach (var vm in evm)
         {

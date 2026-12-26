@@ -57,7 +57,7 @@
 
     public Angle(double value, AngleUnit unit = AngleUnit.Radian) => m_radian = ConvertUnit(value, unit, AngleUnit.Radian);
 
-    public Angle(MetricPrefix prefix, double radian) => m_radian = prefix.ConvertPrefix(radian, MetricPrefix.Unprefixed);
+    public Angle(MetricPrefix prefix, double radian) => m_radian = prefix.ConvertValue(radian, MetricPrefix.Unprefixed);
 
     public double Degrees => double.RadiansToDegrees(m_radian);
 
@@ -651,7 +651,7 @@
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_radian, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_radian, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(AngleUnit.Radian);

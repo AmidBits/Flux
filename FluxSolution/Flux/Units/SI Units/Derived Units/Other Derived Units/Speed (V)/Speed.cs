@@ -24,7 +24,7 @@ namespace Flux.Units
 
     public Speed(double value, SpeedUnit unit = SpeedUnit.MeterPerSecond) => m_value = ConvertFromUnit(unit, value);
 
-    public Speed(MetricPrefix prefix, double meterPerSecond) => m_value = prefix.ConvertPrefix(meterPerSecond, MetricPrefix.Unprefixed);
+    public Speed(MetricPrefix prefix, double meterPerSecond) => m_value = prefix.ConvertValue(meterPerSecond, MetricPrefix.Unprefixed);
 
     /// <summary>Create a new instance representing phase velocity from the specified frequency and wavelength.</summary>
     /// <see href="https://en.wikipedia.org/wiki/Phase_velocity"/>
@@ -81,7 +81,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_value, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_value, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + SpeedUnit.MeterPerSecond.GetUnitSymbol();

@@ -75,7 +75,7 @@ namespace Flux
       public System.Numerics.Decimal128 AsDecimal128 => ToValue<System.Numerics.Decimal128>();
       public double AsDouble => ToValue<double>();
 
-      [System.Obsolete("NEED TO REMOVE THE INTERMEDIARY CREATECHECKED(UINT128) WHEN DECIMALNNN CAN BE CREATECHECKED(BIGINTEGER) - JUST NOT THERE RIGHT NOW!!!")]
+      [System.Obsolete("The static method .CreateChecked() is not supported between the types System.Numerics.BigInteger and System.Numerics.Decimal128/64/32.")]
       public TFloat ToValue<TFloat>()
         where TFloat : System.Numerics.IFloatingPoint<TFloat>//, System.Numerics.IPowerFunctions<TFloat>
         // NEED TO REMOVE THE INTERMEDIARY CREATECHECKED(UINT128) WHEN DECIMALNNN CAN BE CREATECHECKED(BIGINTEGER) - JUST NOT THERE RIGHT NOW!!!
@@ -177,7 +177,7 @@ namespace Flux
       }
       public static BigDecimal CreateFromDecimal(decimal value)
       {
-        var (sign, scale, magnitude) = DecimalExtensions.ExtractDecimalFields(value);
+        var (sign, scale, magnitude) = DecimalExtensions.ExtractDecimalFields(value, out var _);
 
         return new(sign * magnitude, scale);
       }

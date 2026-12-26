@@ -66,7 +66,7 @@ namespace Flux.Units
     /// </summary>
     /// <param name="seconds"></param>
     /// <param name="prefix"></param>
-    public Time(MetricPrefix prefix, double seconds) => m_second = prefix.ConvertPrefix(seconds, MetricPrefix.Unprefixed);
+    public Time(MetricPrefix prefix, double seconds) => m_second = prefix.ConvertValue(seconds, MetricPrefix.Unprefixed);
 
     /// <summary>Creates a new instance from the specified <paramref name="timeSpan"/>.</summary>
     public Time(System.TimeSpan timeSpan) : this(timeSpan.TotalSeconds, TimeUnit.Second) { }
@@ -199,7 +199,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_second, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_second, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + GetUnitSymbol(TimeUnit.Second);

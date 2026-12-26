@@ -407,7 +407,7 @@ namespace Flux
     /// <para>The width of the type in bits.</para>
     /// </summary>
     /// <remarks>For fixed-width types, this equals <see cref="ByteCount"/> × 8. If <see cref="IsArbitraryPrecision"/> is <see langword="true"/>, this value is null, indicating an unbounded/not applicable bit-width.</remarks>
-    public static int? BitCount => m_isArbitraryPrecision ? null : m_sizeOf * 8;
+    public static int? BitWidth => m_isArbitraryPrecision ? null : m_sizeOf * 8;
 
     /// <summary>
     /// <para>The number of bytes required to represent a value of the type.</para>
@@ -431,7 +431,9 @@ namespace Flux
     {
       var sb = new System.Text.StringBuilder();
 
-      sb.Append(m_type.FullName);
+      var name = m_type.FullName is string fn && fn.IndexOf('`') is int index && index > 0 ? fn[..index] + "<>" : m_type.FullName;
+
+      sb.Append(name);
 
       if (m_type.GetCsharpAlias() is string keyword)
         sb.AppendSpaced($"({keyword})");
@@ -444,7 +446,7 @@ namespace Flux
       //sb.AppendJoined($"{nameof(Radix)} {Radix}");
 
       if (IsArbitraryPrecision) sb.AppendJoined(nameof(IsArbitraryPrecision));
-      if (IsFixedWidth) sb.AppendJoined($"{ByteCount}-byte ({BitCount}-bit)");
+      if (IsFixedWidth) sb.AppendJoined($"{BitWidth}-bit");
 
       if (IsFluxNumericsBigDecimal) sb.AppendJoined(nameof(IsFluxNumericsBigDecimal));
       else if (IsFluxNumericsBigRational) sb.AppendJoined(nameof(IsFluxNumericsBigRational));

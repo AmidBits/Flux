@@ -81,12 +81,12 @@ namespace Flux
     extension(UnicodeCategoryMajor unicodeCategoryMajor)
     {
       /// <summary>
-      /// <para>Creates a new pattern string representing the <see cref="UnicodeCategoryMajor"/> and whether <paramref name="unequal"/>.</para>
+      /// <para>Creates a new pattern string representing the <see cref="UnicodeCategoryMajor"/> and whether <paramref name="negate"/>.</para>
       /// </summary>
-      /// <param name="unequal"></param>
+      /// <param name="negate"></param>
       /// <returns></returns>
-      public string ToUnicodePropertyPattern(bool unequal)
-        => $"\\{(unequal ? 'P' : 'p')}{{{(char)unicodeCategoryMajor}}}";
+      public string ToUnicodePropertyPattern(bool negate)
+        => $"\\{(negate ? 'P' : 'p')}{{{(char)unicodeCategoryMajor}}}";
     }
   }
 }

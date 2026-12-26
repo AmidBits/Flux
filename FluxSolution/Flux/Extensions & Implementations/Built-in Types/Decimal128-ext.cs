@@ -52,40 +52,39 @@
       #region Try/FastPow10ReciprocalMagnitude
 
       /// <summary>
-      /// <para>Fast-path power-of-10 reciprocals from precomputed values. Supported exponent magnitudes are in the range [0, 28], corresponding to powers from 1 through 10^-28.</para>
+      /// <para>Fast-path power-of-10 reciprocals from precomputed values. Supported exponents are in the range [-28, 28] where the magnitude correspond to powers from 0 through 10^-28.</para>
       /// </summary>
-      /// <param name="exponent">The exponent magnitude in the range [0, 28].</param>
+      /// <param name="exponent">The exponent magnitude in the range [-28, 28].</param>
       /// <returns>10^-<paramref name="exponent"/></returns>
-      public static System.Numerics.Decimal128 FastPow10ReciprocalMagnitude(int exponent)
+      /// <exception cref="System.ArgumentOutOfRangeException"/>
+      public static System.Numerics.Decimal128 FastPow10ReciprocalMagnitude<TInteger>(TInteger exponent)
+        where TInteger : System.Numerics.IBinaryInteger<TInteger>
       {
-        var values = Pow10Reciprocal;
+        var abs = int.Abs(int.CreateChecked(exponent));
 
-        var absExponent = int.Abs(exponent);
+        if (abs >= Pow10Reciprocal.Length) throw new System.ArgumentOutOfRangeException(nameof(exponent));
 
-        if (absExponent >= values.Length) throw new System.ArgumentOutOfRangeException(nameof(exponent));
-
-        return values[absExponent];
+        return Pow10Reciprocal[abs];
       }
 
       /// <summary>
-      /// <para>Attempts fast-path power-of-10 reciprocals from precomputed values. Supported exponent magnitudes are in the range [0, 28], corresponding to powers from 1 through 10^-28.</para>
+      /// <para>Attempts fast-path power-of-10 reciprocals from precomputed values. Supported exponents are in the range [-28, 28] where the magnitude correspond to powers from 0 through 10^-28.</para>
       /// </summary>
       /// <param name="exponent">The exponent magnitude in the range [0, 28].</param>
       /// <param name="reciprocal">10^-<paramref name="exponent"/></param>
-      /// <returns>true if the value was computed successfully; otherwise, false.</returns>
-      public static bool TryFastPow10ReciprocalMagnitude(int exponent, out System.Numerics.Decimal128 reciprocal)
+      /// <returns><see langword="true"/> if the value was computed successfully; otherwise, <see langword="false"/>.</returns>
+      public static bool TryFastPow10ReciprocalMagnitude<TInteger>(TInteger exponent, out System.Numerics.Decimal128 reciprocal)
+        where TInteger : System.Numerics.IBinaryInteger<TInteger>
       {
-        var values = Pow10Reciprocal;
+        var abs = int.Abs(int.CreateChecked(exponent));
 
-        var absExponent = int.Abs(exponent);
-
-        if (absExponent >= values.Length)
+        if (abs >= Pow10Reciprocal.Length)
         {
           reciprocal = System.Numerics.Decimal128.Zero;
           return false;
         }
 
-        reciprocal = values[absExponent];
+        reciprocal = Pow10Reciprocal[abs];
         return true;
       }
 

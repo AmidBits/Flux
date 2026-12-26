@@ -29,13 +29,13 @@ namespace Numerics
     [TestMethod]
     public void BitFoldToRight()
     {
-      Assert.AreEqual(0b00000000000000000000000001111111U, (0b00000000_01011000U).BitFoldToLsb());
+      Assert.AreEqual(0b00000000000000000000000001111111U, BinaryInteger.BitFoldToLsb(0b00000000_01011000U));
     }
 
     [TestMethod]
     public void BitFoldToLeft()
     {
-      Assert.AreEqual(0b11111111_11111111_11111111_11111000U, (0b00000000_10011000U).BitFoldToMsb());
+      Assert.AreEqual(0b11111111_11111111_11111111_11111000U, BinaryInteger.BitFoldToMsb(0b00000000_10011000U));
     }
 
     #endregion // BitFolds
@@ -83,10 +83,10 @@ namespace Numerics
     [TestMethod]
     public void GetBitLength()
     {
-      Assert.AreEqual(4, 0x08.BitLength);
+      Assert.AreEqual(4, BinaryInteger.GetBitLength(0x08));
 
-      Assert.AreEqual(7, 88.BitLength);
-      Assert.AreEqual(32, (-88).BitLength);
+      Assert.AreEqual(7, BinaryInteger.GetBitLength(88));
+      Assert.AreEqual(32, BinaryInteger.GetBitLength(-88));
     }
 
     #endregion // BitLengths
@@ -130,7 +130,7 @@ namespace Numerics
       var templateBitLength = 3;
 
       var expected = 0b1011_0110_1101_1011_0110_1101_1011_0110U;
-      var actual = unchecked(Flux.BinaryInteger.CreateLsbMask((uint)templateBitMask, templateBitLength, expected.BitLength));
+      var actual = unchecked(Flux.BinaryInteger.CreateLsbMask((uint)templateBitMask, templateBitLength, BinaryInteger.GetBitLength(expected)));
 
       // Debug:
       var e = BinaryInteger.ToBinaryString(expected);
@@ -146,7 +146,7 @@ namespace Numerics
       var templateBitLength = 3;
 
       var expected = 0b1101_1011_0110_1101_1011_0110_1101_1011U;
-      var actual = unchecked(Flux.BinaryInteger.CreateMsbMask((uint)templateBitMask, templateBitLength, expected.BitLength));
+      var actual = unchecked(Flux.BinaryInteger.CreateMsbMask((uint)templateBitMask, templateBitLength, BinaryInteger.GetBitLength(expected)));
 
       // Debug:
       var e = BinaryInteger.ToBinaryString(expected);
@@ -165,7 +165,7 @@ namespace Numerics
     [TestMethod]
     public void GetBitCount()
     {
-      Assert.AreEqual(32, (0).BitWidth);
+      Assert.AreEqual(32, BinaryInteger.GetBitWidth(0));
     }
 
     #endregion // GetBitCount
@@ -315,25 +315,25 @@ namespace Numerics
     [TestMethod]
     public void LeastSignificant1Bit()
     {
-      Assert.AreEqual(0b00001000, (0b01011000).LeastSignificant1Bit);
+      Assert.AreEqual(0b00001000, Flux.BinaryInteger.LeastSignificant1Bit(0b01011000));
     }
 
     [TestMethod]
     public void LeastSignificant1BitClear()
     {
-      Assert.AreEqual(0b01010000, int.ClearLeastSignificant1Bit(0b01011000));
+      Assert.AreEqual(0b01010000, Flux.BinaryInteger.ClearLeastSignificant1Bit(0b01011000));
     }
 
     [TestMethod]
     public void MostSignificant1Bit()
     {
-      Assert.AreEqual(0b01000000, (0b01011000).MostSignificant1Bit);
+      Assert.AreEqual(0b01000000, Flux.BinaryInteger.MostSignificant1Bit(0b01011000));
     }
 
     [TestMethod]
     public void MostSignificant1BitClear()
     {
-      Assert.AreEqual(0b00011000, int.ClearMostSignificant1Bit(0b01011000));
+      Assert.AreEqual(0b00011000, Flux.BinaryInteger.ClearMostSignificant1Bit(0b01011000));
     }
 
     #endregion // Significant1Bits

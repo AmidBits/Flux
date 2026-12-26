@@ -318,7 +318,7 @@ namespace ConsoleApp
       var (q, remainder) = Number.IntegerDivRemTruncated(value, 1);
       var quotient = int.CreateChecked(q);
 
-      var p2TowardsZero = quotient.MostSignificant1Bit;
+      var p2TowardsZero = BinaryInteger.MostSignificant1Bit(quotient);
       var p2AwayFromZero = (p2TowardsZero < quotient || remainder > 0) ? (p2TowardsZero == 0 ? 1 : p2TowardsZero << 1) : p2TowardsZero;
 
       var p2TowardsZerop = p2TowardsZero == value ? p2TowardsZero >> 1 : p2TowardsZero;
@@ -360,22 +360,22 @@ namespace ConsoleApp
       var birbyts = BinaryInteger.ReverseBytes(n);
       System.Console.WriteLine($"   Reverse Bytes = {BinaryInteger.ToBinaryString(birbyts)}");
 
-      var bfl = n.BitFoldToMsb();
+      var bfl = BinaryInteger.BitFoldToMsb(n);
       System.Console.WriteLine($"   Bit-Fold Left = {bfl}");
       var bfls = BinaryInteger.ToBinaryString(bfl);
       System.Console.WriteLine($"       As Binary = {bfls}");
-      var bfr = n.BitFoldToLsb();
+      var bfr = BinaryInteger.BitFoldToLsb(n);
       System.Console.WriteLine($"  Bit-Fold Right = {bfr}");
       var bfrs = BinaryInteger.ToBinaryString(bfr);
       System.Console.WriteLine($"       As Binary = {bfrs}");
       //var bsbl = n.GetShortestBitLength();
-      var bln = n.BitLength;
+      var bln = BinaryInteger.GetBitLength(n);
       //var l2 = bi.IntegerLog2();
-      var ms1b = n.MostSignificant1Bit;
-      var bmr = BinaryInteger.CreateLsbMask(n.BitLength);
+      var ms1b = BinaryInteger.MostSignificant1Bit(n);
+      var bmr = BinaryInteger.CreateLsbMask(BinaryInteger.GetBitLength(n));
       var bmrs = BinaryInteger.ToBinaryString(bmr);
       var bmrsl = bmrs.Length;
-      var bml = BinaryInteger.CreateMsbMask(n.BitLength);
+      var bml = BinaryInteger.CreateMsbMask(BinaryInteger.GetBitLength(n));
       var bmls = BinaryInteger.ToBinaryString(bml);
       var bmlsl = bmls.Length;
     }

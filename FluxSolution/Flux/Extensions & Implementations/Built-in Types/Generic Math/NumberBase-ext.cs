@@ -3,10 +3,13 @@ namespace Flux
   public static partial class NumberBase
   {
     extension<TNumberBase>(TNumberBase value)
-      where TNumberBase : System.Numerics.INumberBase<TNumberBase>
+    where TNumberBase : System.Numerics.INumberBase<TNumberBase>
     {
       public TNumberBase NormalizeZero()
         => TNumberBase.IsZero(value) ? TNumberBase.Zero : value;
+
+      //public bool IsStrictlyPositive()
+      //  => TNumberBase.IsPositive(value) && !TNumberBase.IsZero(value);
     }
   }
 }

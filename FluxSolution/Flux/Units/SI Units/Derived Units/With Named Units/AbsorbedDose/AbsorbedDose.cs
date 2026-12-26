@@ -12,7 +12,7 @@ namespace Flux.Units
 
     public AbsorbedDose(double value, AbsorbedDoseUnit unit = AbsorbedDoseUnit.Gray) => m_gray = ConvertFromUnit(unit, value);
 
-    public AbsorbedDose(MetricPrefix prefix, double gray) => m_gray = prefix.ConvertPrefix(gray, MetricPrefix.Unprefixed);
+    public AbsorbedDose(MetricPrefix prefix, double gray) => m_gray = prefix.ConvertValue(gray, MetricPrefix.Unprefixed);
 
     #region Overloaded operators
 
@@ -51,7 +51,7 @@ namespace Flux.Units
 
     #region ISiPrefixValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_gray, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_gray, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + AbsorbedDoseUnit.Gray.GetUnitSymbol();

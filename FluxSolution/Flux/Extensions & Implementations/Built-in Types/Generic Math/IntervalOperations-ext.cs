@@ -302,15 +302,17 @@
       /// <returns></returns>
       public static TNumber UlpRepel(TNumber value, TNumber minValue, TNumber maxValue, NearestRoundingRule rule, long ulps)
       {
+        System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ulps);
+
         if (value < minValue || value > maxValue)
           return value; // If number is already spread, nothing to do but return it.
 
         var nearestValue = RoundToValue(value, rule, false, minValue, maxValue);
 
         return (nearestValue == minValue)
-          ? UlpDecrement(minValue, ulps)
+          ? UlpOffset(minValue, -ulps)
           : (nearestValue == maxValue)
-          ? UlpIncrement(maxValue, ulps)
+          ? UlpOffset(maxValue, ulps)
           : nearestValue;
       }
 

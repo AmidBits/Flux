@@ -1,5 +1,3 @@
-using System.Collections.Frozen;
-
 namespace Flux
 {
   public static partial class RuneExtensions
@@ -501,63 +499,24 @@ namespace Flux
       /// <returns></returns>
       public static bool IsConsonant(System.Text.Rune rune, System.Globalization.CultureInfo? cultureInfo = null)
         => System.Text.Rune.IsLetter(rune)
-        && cultureInfo.GetConsonants().Contains(rune);
+        && cultureInfo.IsConsonant(rune);
 
       #endregion
 
-      #region IsCategoryCased
+      #region IsUnicodeCategoryCased
 
       /// <summary>
       /// <para>Indicates whether a <see cref="System.Text.Rune"/> is categorized as a cased letter.</para>
       /// </summary>
       /// <param name="value"></param>
       /// <returns></returns>
-      public static bool IsCategoryCased(System.Text.Rune value)
+      public static bool IsUnicodeCategoryCased(System.Text.Rune value)
         => System.Text.Rune.GetUnicodeCategory(value)
         is System.Globalization.UnicodeCategory.UppercaseLetter
         or System.Globalization.UnicodeCategory.LowercaseLetter
         or System.Globalization.UnicodeCategory.TitlecaseLetter;
 
       #endregion
-
-      //#region IsUriReserved
-
-      ///// <summary>
-      ///// <para>URIs include components and subcomponents that are delimited by characters in the "reserved" set. These characters are called "reserved" because they may(or may not) be defined as delimiters by the generic syntax, by each scheme-specific syntax, or by the implementation-specific syntax of a URI's dereferencing algorithm.</para>
-      ///// <para>If data for a URI component would conflict with a reserved character's purpose as a delimiter, then the conflicting data must be percent-encoded before the URI is formed.</para>
-      ///// <para>reserved = <c>gen-delims</c> and <c>sub-delims</c></para>
-      ///// <para>gen-delims = "<c>:/?#[]@</c>"</para>
-      ///// <para>sub-delims = "<c>!$&amp;&apos;()*+,;=</c>"</para>
-      ///// <para>The purpose of reserved characters is to provide a set of delimiting characters that are distinguishable from other data within a URI.</para>
-      ///// <para>URIs that differ in the replacement of a reserved character with its corresponding percent-encoded octet are not equivalent. Percent-encoding a reserved character, or decoding a percent-encoded octet that corresponds to a reserved character, will change how the URI is interpreted by most applications.Thus, characters in the reserved set are protected from normalization and are therefore safe to be used by scheme-specific and producer-specific algorithms for delimiting data subcomponents within a URI.</para>
-      ///// <para><see href="https://www.rfc-editor.org/rfc/rfc3986"/></para>
-      ///// </summary>
-      ///// <param name="rune"></param>
-      ///// <returns></returns>
-      //public static bool IsUriReserved(System.Text.Rune rune)
-      //  => rune.IsAscii
-      //  && rune.Value is
-      //  /* gen-delims: */ ':' or '/' or '?' or '#' or '[' or ']' or '@' or
-      //  /* sub-delims: */ '!' or '$' or '&' or '\'' or '(' or ')' or '*' or '+' or ',' or ';' or '=';
-
-      //#endregion
-
-      //#region IsUriUnreserved
-
-      ///// <summary>
-      ///// <para>Characters that are allowed in a URI but do not have a reserved purpose are called unreserved. These include uppercase and lowercase letters, decimal digits, hyphen, period, underscore, and tilde.</para>
-      ///// <para>unreserved = <c>ALPHA</c>, <c>DIGIT</c> or "<c>-._~</c>"</para>
-      ///// <para>URIs that differ in the replacement of an unreserved character with its corresponding percent-encoded US-ASCII octet are equivalent: they identify the same resource. However, URI comparison implementations not always perform normalization prior to comparison (see Section 6).</para>
-      ///// <para>For consistency, percent-encoded octets in the ranges of ALPHA (%41-%5A and %61-%7A), DIGIT (%30-%39), hyphen (%2D), period (%2E), underscore (%5F), or tilde (%7E) should not be created by URI producers and, when found in a URI, should be decoded to their corresponding unreserved characters by URI normalizers.</para>
-      ///// <para><see href="https://www.rfc-editor.org/rfc/rfc3986"/></para>
-      ///// </summary>
-      ///// <param name="source"></param>
-      ///// <returns></returns>
-      //public static bool IsUriUnreserved(System.Text.Rune rune)
-      //  => (rune.IsAscii && System.Text.Rune.IsLetterOrDigit(rune)) // is ASCII alpha or digit.
-      //  || (rune.Value is '-' or '.' or '_' or '~');
-
-      //#endregion
 
       #region IsVowel
 
@@ -569,14 +528,14 @@ namespace Flux
       /// <returns></returns>
       public static bool IsVowel(System.Text.Rune rune, System.Globalization.CultureInfo? cultureInfo = null)
         => System.Text.Rune.IsLetter(rune)
-        && cultureInfo.GetVowels().Contains(rune);
+        && cultureInfo.IsVowel(rune);
 
       #endregion
 
       #region Latin Letters With Stroke functions
 
       /// <summary>
-      /// <para>Replaces a latin stroke letter with a plain letter, i.e. a letter without a diacritic is returned in its place. Characters that are not latin stroke letters are returned as-is.</para>
+      /// <para>Folds (replaces) a latin stroke letter with a plain letter, i.e. a letter without a diacritic is returned in its place. Characters that are not latin stroke letters are returned as-is.</para>
       /// </summary>
       /// <param name="rune">The rune to evaluate.</param>
       /// <returns></returns>

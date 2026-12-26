@@ -12,7 +12,7 @@ namespace Flux.Units
 
     public EquivalentDose(double value, EquivalentDoseUnit unit = EquivalentDoseUnit.Sievert) => m_sievert = ConvertFromUnit(unit, value);
 
-    public EquivalentDose(MetricPrefix prefix, double sievert) => m_sievert = prefix.ConvertPrefix(sievert, MetricPrefix.Unprefixed);
+    public EquivalentDose(MetricPrefix prefix, double sievert) => m_sievert = prefix.ConvertValue(sievert, MetricPrefix.Unprefixed);
 
     #region Overloaded operators
 
@@ -51,7 +51,7 @@ namespace Flux.Units
 
     #region ISiPrefixValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_sievert, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_sievert, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + EquivalentDoseUnit.Sievert.GetUnitSymbol();

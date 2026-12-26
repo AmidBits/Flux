@@ -3,54 +3,49 @@ namespace Flux
   [System.CLSCompliant(false)]
   public static partial class UInt128Extensions
   {
-    #region Pow10 table
-
     /// <summary>
     /// <para>Table of Pow10 values up to 10^38.</para>
     /// </summary>
-    internal static readonly System.UInt128[] Pow10 = [.. Number.GeometricSequence(System.UInt128.One, NumberBaseConstants<System.UInt128>.Ten).TakeWhile(n => n <= System.UInt128.MaxValue)];
-
-    #endregion
+    internal static readonly System.UInt128[] Pow10Table = [.. Number.GeometricSequence(System.UInt128.One, NumberBaseConstants<System.UInt128>.Ten).TakeWhile(n => n <= System.UInt128.MaxValue)];
 
     extension(System.UInt128)
     {
       #region Try/FastPow10Magnitude
 
       /// <summary>
-      /// <para>Fast-path power-of-10 from precomputed values. Supported exponent magnitudes are in the range [0, 38], corresponding to powers from 1 through 10^38.</para>
+      /// <para>Fast-path power-of-10 from precomputed values. Supported exponents are in the range [-38, 38] where the magnitude correspond to powers from 0 through 10^38.</para>
       /// </summary>
       /// <param name="exponent"></param>
       /// <returns>10^<paramref name="exponent"/></returns>
-      public static System.UInt128 FastPow10Magnitude(int exponent)
+      /// <exception cref="System.ArgumentOutOfRangeException"/>
+      public static System.UInt128 FastPow10Magnitude<TInteger>(TInteger exponent)
+        where TInteger : System.Numerics.IBinaryInteger<TInteger>
       {
-        var values = Pow10;
+        var abs = int.Abs(int.CreateChecked(exponent));
 
-        var absExponent = int.Abs(exponent);
+        if (abs >= Pow10Table.Length) throw new System.ArgumentOutOfRangeException(nameof(exponent));
 
-        if (absExponent >= values.Length) throw new System.ArgumentOutOfRangeException(nameof(exponent));
-
-        return values[absExponent];
+        return Pow10Table[abs];
       }
 
       /// <summary>
-      /// <para>Attempts fast-path power-of-10 from precomputed values. Supported exponent magnitudes are in the range [0, 38], corresponding to powers from 1 through 10^38.</para>
+      /// <para>Attempts fast-path power-of-10 from precomputed values. Supported exponents are in the range [-38, 38] where the magnitude correspond to powers from 0 through 10^38.</para>
       /// </summary>
       /// <param name="exponent"></param>
       /// <param name="pow10">10^<paramref name="exponent"/></param>
-      /// <returns>true if the value was computed successfully; otherwise, false.</returns>
-      public static bool TryFastPow10Magnitude(int exponent, out System.UInt128 pow10)
+      /// <returns><see langword="true"/> if the value was computed successfully; otherwise, <see langword="false"/>.</returns>
+      public static bool TryFastPow10Magnitude<TInteger>(TInteger exponent, out System.UInt128 pow10)
+        where TInteger : System.Numerics.IBinaryInteger<TInteger>
       {
-        var values = Pow10;
+        var abs = int.Abs(int.CreateChecked(exponent));
 
-        var absExponent = int.Abs(exponent);
-
-        if (absExponent >= values.Length)
+        if (abs >= Pow10Table.Length)
         {
           pow10 = 0;
           return false;
         }
 
-        pow10 = values[absExponent];
+        pow10 = Pow10Table[abs];
         return true;
       }
 

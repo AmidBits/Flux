@@ -13,7 +13,7 @@ namespace Flux.Units
     public AccelerationVector(double valueX, double valueY, double valueZ, double valueW, AccelerationUnit unit = AccelerationUnit.MeterPerSecondSquared)
       : this(System.Runtime.Intrinsics.Vector256.Create(valueX, valueY, valueZ, valueW), unit) { }
 
-    public AccelerationVector(MetricPrefix prefix, System.Runtime.Intrinsics.Vector256<double> meterPerSecondSquare) => m_value = prefix.ConvertPrefix(meterPerSecondSquare, MetricPrefix.Unprefixed);
+    public AccelerationVector(MetricPrefix prefix, System.Runtime.Intrinsics.Vector256<double> meterPerSecondSquare) => m_value = prefix.ConvertVector(meterPerSecondSquare, MetricPrefix.Unprefixed);
 
     public AccelerationVector(MetricPrefix prefix, double meterPerSecondSquareX, double meterPerSecondSquareY, double meterPerSecondSquareZ, double meterPerSecondSquareW)
       : this(prefix, System.Runtime.Intrinsics.Vector256.Create(meterPerSecondSquareX, meterPerSecondSquareY, meterPerSecondSquareZ, meterPerSecondSquareW)) { }
@@ -46,7 +46,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public System.Runtime.Intrinsics.Vector256<double> GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_value, prefix);
+    public System.Runtime.Intrinsics.Vector256<double> GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertVector(m_value, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToString() + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + AccelerationUnit.MeterPerSecondSquared.GetUnitSymbol();

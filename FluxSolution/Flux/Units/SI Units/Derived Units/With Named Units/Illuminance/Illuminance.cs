@@ -12,7 +12,7 @@ namespace Flux.Units
 
     public Illuminance(double value, IlluminanceUnit unit = IlluminanceUnit.Lux) => m_lux = ConvertFromUnit(unit, value);
 
-    public Illuminance(MetricPrefix prefix, double lux) => m_lux = prefix.ConvertPrefix(lux, MetricPrefix.Unprefixed);
+    public Illuminance(MetricPrefix prefix, double lux) => m_lux = prefix.ConvertValue(lux, MetricPrefix.Unprefixed);
 
     #region Overloaded operators
 
@@ -51,7 +51,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_lux, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_lux, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + IlluminanceUnit.Lux.GetUnitSymbol();

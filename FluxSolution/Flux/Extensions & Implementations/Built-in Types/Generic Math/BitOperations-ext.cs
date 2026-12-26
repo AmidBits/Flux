@@ -5,13 +5,102 @@
     extension<TInteger>(TInteger)
       where TInteger : System.Numerics.IBinaryInteger<TInteger>
     {
+      #region BitFoldToLsb
+
       /// <summary>
-      /// <para>Returns the size, in number of bits, of the type, as reported by <see cref="System.Numerics.IBinaryNumber{TSelf}.AllBitsSet"/>.</para>
-      /// <para>Fixed numeric types, such as byte, int, UInt128, etc. return the static expected bit width, 8, 32, 128, respectively.</para>
-      /// <para>Dynamic numeric types, such as <see cref="System.Numerics.BigInteger"/>, return the number of bits in their initial state.</para>
+      /// <para>Recursively "folds" all 1-bits, starting at the most-significant-bit, into the right-most or lower-order bits.</para>
+      /// <para>Yields a bit vector with the same most-significant-bit as <paramref name="value"/>, and with all 1's below it.</para>
       /// </summary>
-      public static int GetBitWidth()
-        => int.CreateChecked(TInteger.PopCount(TInteger.AllBitsSet));
+      /// <returns>The right-most or lower-order bits, up to the most-significant-bit of <paramref name="value"/>, set to 1. If <paramref name="value"/> is negative, -1 is returned (all bits set to 1). Zero returns 0.</returns>
+      public static TInteger BitFoldToLsb(TInteger value)
+      {
+        if (TInteger.IsZero(value))
+          return value;
+
+        var ms1b = MostSignificant1Bit(value);
+
+        return ms1b | (ms1b - TInteger.One);
+      }
+
+#if INCLUDE_SCRATCH
+
+      /// <summary>
+      /// <para>This is the traditional SWAR algorithm that recursively "folds" the upper bits into the lower bits, i.e. folded right or towards the LSB.</para>
+      /// </summary>
+      /// <typeparam name="TValue"></typeparam>
+      /// <param name="value"></param>
+      /// <returns></returns>
+      public static TInteger ScratchBitFoldRight(TInteger value)
+      {
+        // Or loop to accomodate dynamic data types, but works like traditional unrolled SWAR below:
+        for (var shift = GetBitCount(value); shift > 0; shift >>= 1)
+          value |= value >>> shift; // Unsigned shift right.
+
+        // value |= (value >> 64); // For a 128-bit type.
+        // value |= (value >> 32); // For a 64-bit type.
+        // value |= (value >> 16); // For a 32-bit type
+        // value |= (value >> 8);
+        // value |= (value >> 4);
+        // value |= (value >> 2);
+        // value |= (value >> 1);
+
+        return value;
+      }
+
+#endif
+
+      #endregion
+
+      #region BitFoldToMsb
+
+      /// <summary>
+      /// <para>Recursively "folds" all 1-bits, starting at the least-significant-bit, into the left-most or higher-order bits. Yields a bit vector with the same least-significant-bit as <paramref name="value"/>, and with all 1's above it.</para>
+      /// <para><see cref="System.Numerics.BigInteger"/> does not have a fixed width so the result is dependent on <paramref name="value"/>.</para>
+      /// </summary>
+      /// <returns>The left-most or higher-order bits, down to the least-significant-bit of <paramref name="value"/>, set to 1. If <paramref name="value"/> is negative, -1 is returned (all bits set to 1). Zero returns 0.</returns>
+      public static TInteger BitFoldToMsb(TInteger value)
+        => ~(LeastSignificant1Bit(value) - TInteger.One);
+      //{
+      //  if (TInteger.IsZero(value))
+      //    return value;
+
+      //  if (value is System.Numerics.BigInteger) // BigInteger is a special case.
+      //    return CreateBitMaskRight(TInteger.CreateChecked(value.BitCount));
+
+      //  return (~TInteger.Zero) << int.CreateChecked(TInteger.TrailingZeroCount(value));
+      //}
+
+      //var tzc = value.GetTrailingZeroCount();
+      //return BitFoldRight(value << value.GetLeadingZeroCount()) >> tzc << tzc;
+
+#if INCLUDE_SCRATCH
+
+      /// <summary>
+      /// <para>This is the traditional SWAR algorithm that recursively "folds" the lower bits into the upper bits, i.e. folded left or towards the MSB.</para>
+      /// </summary>
+      /// <typeparam name="TValue"></typeparam>
+      /// <param name="value"></param>
+      /// <returns></returns>
+      public static TInteger ScratchBitFoldLeft(TInteger value)
+      {
+        // Or loop to accomodate dynamic data types, but works like the traditional unrolled SWAR below:
+        for (var shift = GetBitCount(value) >> 1; shift > 0; shift >>= 1)
+          value |= value << shift;
+
+        // value |= (value << 64); // For a 128-bit type.
+        // value |= (value << 32); // For a 64-bit type.
+        // value |= (value << 16); // For a 32-bit type
+        // value |= (value << 8);
+        // value |= (value << 4);
+        // value |= (value << 2);
+        // value |= (value << 1);
+
+        return value;
+      }
+
+#endif
+
+      #endregion
 
       #region BitLengthToDigitCount
 
@@ -23,6 +112,18 @@
 
         return TInteger.CreateChecked(double.Floor(double.CreateChecked(bitLength - TInteger.One) / double.Log2(double.CreateChecked(radix)))) + TInteger.One;
       }
+
+      #endregion
+
+      #region BitWidth
+
+      /// <summary>
+      /// <para>Returns the size, in number of bits, of the type, as reported by <see cref="System.Numerics.IBinaryNumber{TSelf}.AllBitsSet"/> with <see cref="System.Numerics.IBinaryInteger{TSelf}.PopCount(TSelf)"/>. This is less useful for arbitrary-precision types.</para>
+      /// <para>For fixed-size types, the returned value is the fixed bit-width (e.g. <see langword="byte"/> = 8, <see langword="long"/> = 64 and <see cref="System.UInt128"/> = 128).</para>
+      /// <para>For arbitrary-precision types, such as <see cref="System.Numerics.BigInteger"/>, return the number of bits of the smallest allocated representation used to store <c>-1</c>. Technically, -1 could be represented in countless sizes.</para>
+      /// </summary>
+      public static int BitWidth()
+        => int.CreateChecked(TInteger.PopCount(TInteger.AllBitsSet));
 
       #endregion
 
@@ -44,7 +145,7 @@
       /// </summary>
       /// <see href="https://aggregate.org/MAGIC/#Most%20Significant%201%20Bit"/>
       public static TInteger ClearMostSignificant1Bit(TInteger value)
-        => value - value.MostSignificant1Bit;
+        => value - MostSignificant1Bit(value);
 
       #endregion
 
@@ -108,7 +209,7 @@
 
         var lsbMask = CreateLsbMask(count);
 
-        return lsbMask << (lsbMask.BitWidth - int.CreateChecked(count));
+        return lsbMask << (GetBitWidth(lsbMask) - int.CreateChecked(count));
       }
 
       /// <summary>
@@ -144,6 +245,33 @@
 
       #endregion
 
+      #region GetBitLength
+
+      /// <summary>
+      /// <para>Returns the size, in bits, of the shortest two's-complement representation, if <paramref name="value"/> is positive. If <paramref name="value"/> is negative, the bit-length represents the storage size of the <typeparamref name="TInteger"/>, based on byte-count (times 8).</para>
+      /// </summary>
+      /// <remarks>
+      /// <para>The bit-length yields the (1-based) position, which is one more than the 0-based index found by log2) of the most significant bit set in <paramref name="value"/>.</para>
+      /// </remarks>
+      public static int GetBitLength(TInteger value)
+        => TInteger.IsNegative(value)
+        ? GetBitWidth(value) // When value is negative, return the bit-count (i.e. based on the storage strategy).
+        : value.GetShortestBitLength(); // Otherwise, return the .NET shortest-bit-length.
+
+      #endregion
+
+      #region GetBitWidth
+
+      /// <summary>
+      /// <para>Returns the size, in number of bits, needed to store the value as <typeparamref name="TInteger"/>. This is most useful for arbitrary-precision types.</para>
+      /// <para>For arbitrary-precision types, such as <see cref="System.Numerics.BigInteger"/>, the returned value is the width of the allocated representation currently used to store the <paramref name="value"/>.</para>
+      /// <para>For fixed-size types, the returned value is the fixed bit-width (e.g. <see langword="byte"/> = 8, <see langword="long"/> = 64 and <see cref="System.UInt128"/> = 128).</para>
+      /// </summary>
+      public static int GetBitWidth(TInteger value)
+        => value.GetByteCount() * 8;
+
+      #endregion
+
       #region GrayCode
 
       /// <summary>
@@ -169,6 +297,18 @@
 
         return value;
       }
+
+      #endregion
+
+      #region LeastSignificant1Bit
+
+      /// <summary>
+      /// <para>Extracts the lowest numbered element of a bit set (<paramref name="value"/>). Given a 2's complement binary integer value, this is the least-significant-1-bit.</para>
+      /// </summary>
+      /// <remarks>The LS1B is the largest power of two that is also a divisor of <paramref name="value"/>.</remarks>
+      /// <see href="https://aggregate.org/MAGIC/#Least%20Significant%201%20Bit"/>
+      public static TInteger LeastSignificant1Bit(TInteger value)
+        => value & ((~value) + TInteger.One); // Works on signed or unsigned integers.
 
       #endregion
 
@@ -220,6 +360,26 @@
 
       #endregion
 
+      #region MostSignificant1Bit
+
+      /// <summary>
+      /// <para>Extracts the highest numbered element of a bit set (<paramref name="value"/>). Given a 2's complement binary integer value, this is the most-significant-1-bit.</para>
+      /// <list type="bullet">
+      /// <item>If <paramref name="value"/> equal zero, zero is returned.</item>
+      /// <item>If <paramref name="value"/> is negative, min-value of the signed type is returned (i.e. the top most-significant-bit that the type is able to represent).</item>
+      /// <item>Otherwise the most-significant-1-bit is returned, which also happens to be the same as Log2(<paramref name="value"/>).</item>
+      /// </list>
+      /// </summary>
+      /// <remarks>
+      /// <para>The index and position of the most significant bit set in a value, is the log2(value) and bit-length(value) respectively.</para>
+      /// </remarks>
+      public static TInteger MostSignificant1Bit(TInteger value)
+        => TInteger.IsZero(value)
+        ? value
+        : TInteger.One << (GetBitLength(value) - 1);
+
+      #endregion
+
       #region ReverseBits
 
       /// <summary>
@@ -265,6 +425,34 @@
 
       #endregion
 
+      #region RoundUpToPowerOf2
+
+      public static TInteger RoundUpToPowerOf2(TInteger value, bool unequal)
+      {
+        var ms1b = MostSignificant1Bit(TInteger.Abs(value));
+
+        if (unequal || ms1b != value)
+          ms1b <<= 1;
+
+        return TInteger.CopySign(ms1b, value);
+      }
+
+      #endregion
+
+      #region RoundDownToPowerOf2
+
+      public static TInteger RoundDownToPowerOf2(TInteger value, bool unequal)
+      {
+        var ms1b = MostSignificant1Bit(TInteger.Abs(value));
+
+        if (unequal && ms1b == value)
+          ms1b >>>= 1;
+
+        return TInteger.CopySign(ms1b, value);
+      }
+
+      #endregion
+
       #region ShuffleBytes
 
       /// <summary>
@@ -281,215 +469,6 @@
         rng.Shuffle(bytes);
 
         return TInteger.ReadLittleEndian(bytes, NumericTypeInfo<TInteger>.ImplementsIUnsignedNumber);
-      }
-
-      #endregion
-    }
-
-    extension<TInteger>(TInteger value)
-      where TInteger : System.Numerics.IBinaryInteger<TInteger>
-    {
-      #region BitFoldToLsb
-
-      /// <summary>
-      /// <para>Recursively "folds" all 1-bits, starting at the most-significant-bit, into the right-most or lower-order bits.</para>
-      /// <para>Yields a bit vector with the same most-significant-bit as <paramref name="value"/>, and with all 1's below it.</para>
-      /// </summary>
-      /// <returns>The right-most or lower-order bits, up to the most-significant-bit of <paramref name="value"/>, set to 1. If <paramref name="value"/> is negative, -1 is returned (all bits set to 1). Zero returns 0.</returns>
-      public TInteger BitFoldToLsb()
-      {
-        if (TInteger.IsZero(value))
-          return value;
-
-        var ms1b = value.MostSignificant1Bit;
-
-        return ms1b | (ms1b - TInteger.One);
-      }
-
-#if INCLUDE_SCRATCH
-
-      /// <summary>
-      /// <para>This is the traditional SWAR algorithm that recursively "folds" the upper bits into the lower bits, i.e. folded right or towards the LSB.</para>
-      /// </summary>
-      /// <typeparam name="TValue"></typeparam>
-      /// <param name="value"></param>
-      /// <returns></returns>
-      public TInteger ScratchBitFoldRight()
-      {
-        // Or loop to accomodate dynamic data types, but works like traditional unrolled SWAR below:
-        for (var shift = GetBitCount(value); shift > 0; shift >>= 1)
-          value |= value >>> shift; // Unsigned shift right.
-
-        // value |= (value >> 64); // For a 128-bit type.
-        // value |= (value >> 32); // For a 64-bit type.
-        // value |= (value >> 16); // For a 32-bit type
-        // value |= (value >> 8);
-        // value |= (value >> 4);
-        // value |= (value >> 2);
-        // value |= (value >> 1);
-
-        return value;
-      }
-
-#endif
-
-      #endregion
-
-      #region BitFoldToMsb
-
-      /// <summary>
-      /// <para>Recursively "folds" all 1-bits, starting at the least-significant-bit, into the left-most or higher-order bits. Yields a bit vector with the same least-significant-bit as <paramref name="value"/>, and with all 1's above it.</para>
-      /// <para><see cref="System.Numerics.BigInteger"/> does not have a fixed width so the result is dependent on <paramref name="value"/>.</para>
-      /// </summary>
-      /// <returns>The left-most or higher-order bits, down to the least-significant-bit of <paramref name="value"/>, set to 1. If <paramref name="value"/> is negative, -1 is returned (all bits set to 1). Zero returns 0.</returns>
-      public TInteger BitFoldToMsb()
-        => ~(value.LeastSignificant1Bit - TInteger.One);
-      //{
-      //  if (TInteger.IsZero(value))
-      //    return value;
-
-      //  if (value is System.Numerics.BigInteger) // BigInteger is a special case.
-      //    return CreateBitMaskRight(TInteger.CreateChecked(value.BitCount));
-
-      //  return (~TInteger.Zero) << int.CreateChecked(TInteger.TrailingZeroCount(value));
-      //}
-
-      //var tzc = value.GetTrailingZeroCount();
-      //return BitFoldRight(value << value.GetLeadingZeroCount()) >> tzc << tzc;
-
-#if INCLUDE_SCRATCH
-
-      /// <summary>
-      /// <para>This is the traditional SWAR algorithm that recursively "folds" the lower bits into the upper bits, i.e. folded left or towards the MSB.</para>
-      /// </summary>
-      /// <typeparam name="TValue"></typeparam>
-      /// <param name="value"></param>
-      /// <returns></returns>
-      public TInteger ScratchBitFoldLeft()
-      {
-        // Or loop to accomodate dynamic data types, but works like the traditional unrolled SWAR below:
-        for (var shift = GetBitCount(value) >> 1; shift > 0; shift >>= 1)
-          value |= value << shift;
-
-        // value |= (value << 64); // For a 128-bit type.
-        // value |= (value << 32); // For a 64-bit type.
-        // value |= (value << 16); // For a 32-bit type
-        // value |= (value << 8);
-        // value |= (value << 4);
-        // value |= (value << 2);
-        // value |= (value << 1);
-
-        return value;
-      }
-
-#endif
-
-      #endregion
-
-      #region BitLength
-
-      /// <summary>
-      /// <para>Returns the size, in bits, of the shortest two's-complement representation, if <paramref name="value"/> is positive. If <paramref name="value"/> is negative, the bit-length represents the storage size of the <typeparamref name="TInteger"/>, based on byte-count (times 8).</para>
-      /// </summary>
-      /// <remarks>
-      /// <para>The bit-length yields the (1-based) position, which is one more than the 0-based index found by log2) of the most significant bit set in <paramref name="value"/>.</para>
-      /// </remarks>
-      public int BitLength
-        => TInteger.IsNegative(value)
-        ? value.BitWidth // When value is negative, return the bit-count (i.e. based on the storage strategy).
-        : value.GetShortestBitLength(); // Otherwise, return the .NET shortest-bit-length.
-
-      #endregion
-
-      #region BitWidth
-
-      /// <summary>
-      /// <para>Returns the size, in number of bits, needed to store the value as <typeparamref name="TInteger"/>.</para>
-      /// <para>For fixed-size types, the returned value is the type's pre-defined width (for example <see langword="int"/> = 32 and <see langword="long"/> = 64).</para>
-      /// <para>For dynamic-size types, such as <see cref="System.Numerics.BigInteger"/>, the returned value is the width of the allocated representation currently used to store the value.</para>
-      /// </summary>
-      public int BitWidth => value.GetByteCount() * 8;
-
-      #endregion
-
-      #region GetByteCount
-
-      /// <summary>
-      /// <para>Using the built-in <see cref="System.Numerics.IBinaryInteger{TInteger}.GetByteCount()"/>.</para>
-      /// </summary>
-      /// <remarks>
-      /// <para>Note that some datatypes, e.g. <see cref="System.Numerics.BigInteger"/>, use dynamic storage strategies.</para>
-      /// </remarks>
-      public int ByteCount => value.GetByteCount();
-
-      #endregion
-
-      #region PopCount
-
-      /// <summary>
-      /// <para>Using the built-in <see cref="System.Numerics.IBinaryInteger{TInteger}.PopCount(TInteger)"/>.</para>
-      /// </summary>
-      /// <returns>The population count of <paramref name="value"/>, i.e. the number of bits set to 1 in <paramref name="value"/>.</returns>
-      public int PopCount => int.CreateChecked(TInteger.PopCount(value));
-
-      #endregion
-
-      #region LeastSignificant1Bit
-
-      /// <summary>
-      /// <para>Extracts the lowest numbered element of a bit set (<paramref name="value"/>). Given a 2's complement binary integer value, this is the least-significant-1-bit.</para>
-      /// </summary>
-      /// <remarks>The LS1B is the largest power of two that is also a divisor of <paramref name="value"/>.</remarks>
-      /// <see href="https://aggregate.org/MAGIC/#Least%20Significant%201%20Bit"/>
-      public TInteger LeastSignificant1Bit
-        => value & ((~value) + TInteger.One); // Works on signed or unsigned integers.
-
-      #endregion
-
-      #region MostSignificant1Bit
-
-      /// <summary>
-      /// <para>Extracts the highest numbered element of a bit set (<paramref name="value"/>). Given a 2's complement binary integer value, this is the most-significant-1-bit.</para>
-      /// <list type="bullet">
-      /// <item>If <paramref name="value"/> equal zero, zero is returned.</item>
-      /// <item>If <paramref name="value"/> is negative, min-value of the signed type is returned (i.e. the top most-significant-bit that the type is able to represent).</item>
-      /// <item>Otherwise the most-significant-1-bit is returned, which also happens to be the same as Log2(<paramref name="value"/>).</item>
-      /// </list>
-      /// </summary>
-      /// <remarks>
-      /// <para>The index and position of the most significant bit set in a value, is the log2(value) and bit-length(value) respectively.</para>
-      /// </remarks>
-      public TInteger MostSignificant1Bit
-        => TInteger.IsZero(value)
-        ? value
-        : TInteger.One << (value.BitLength - 1);
-
-      #endregion
-
-      #region RoundUpToPowerOf2
-
-      public TInteger RoundUpToPowerOf2(bool unequal)
-      {
-        var ms1b = TInteger.Abs(value).MostSignificant1Bit;
-
-        if (unequal || ms1b != value)
-          ms1b <<= 1;
-
-        return TInteger.CopySign(ms1b, value);
-      }
-
-      #endregion
-
-      #region RoundDownToPowerOf2
-
-      public TInteger RoundDownToPowerOf2(bool unequal)
-      {
-        var ms1b = TInteger.Abs(value).MostSignificant1Bit;
-
-        if (unequal && ms1b == value)
-          ms1b >>>= 1;
-
-        return TInteger.CopySign(ms1b, value);
       }
 
       #endregion

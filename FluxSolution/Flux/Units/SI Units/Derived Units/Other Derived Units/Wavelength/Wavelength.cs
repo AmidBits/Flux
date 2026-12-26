@@ -12,7 +12,7 @@ namespace Flux.Units
 
     public Wavelength(double value, WavelengthUnit unit = WavelengthUnit.MeterPerRadian) => m_value = ConvertToUnit(unit, value);
 
-    public Wavelength(MetricPrefix prefix, double meterPerRadian) => m_value = prefix.ConvertPrefix(meterPerRadian, MetricPrefix.Unprefixed);
+    public Wavelength(MetricPrefix prefix, double meterPerRadian) => m_value = prefix.ConvertValue(meterPerRadian, MetricPrefix.Unprefixed);
 
     public Wavelength(Speed phaseSpeed, Frequency frequency) : this(phaseSpeed.Value / frequency.Value) { }
 
@@ -56,7 +56,7 @@ namespace Flux.Units
 
     #region ISiUnitValueQuantifiable<>
 
-    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertPrefix(m_value, prefix);
+    public double GetSiUnitValue(MetricPrefix prefix) => MetricPrefix.Unprefixed.ConvertValue(m_value, prefix);
 
     public string ToSiUnitString(MetricPrefix prefix, string? format = null, System.IFormatProvider? formatProvider = null)
       => GetSiUnitValue(prefix).ToSiFormattedString(format, formatProvider) + UnicodeSpacing.ThinSpace.ToSpacingString() + prefix.GetMetricPrefixSymbol() + WavelengthUnit.MeterPerRadian.GetUnitSymbol();
